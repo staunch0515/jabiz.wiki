@@ -58,6 +58,7 @@
 - [Q38 引导答题者把 App 添加到主屏幕（2026-10-27 确认）](QuizBuks-plans-Q38-install)
 - [Q39 普通商户的店员（到店领奖）（2026-10-27 确认）](QuizBuks-plans-Q39-sponsor-staff)
 - [Q4 发布（后端，5–6 天）— 实施计划](QuizBuks-plans-Q4-publishing)
+- [Q40 答题者与商户用 Facebook、LINE 注册与登录（2026-10-27）](QuizBuks-plans-Q40-social-sign-in)
 - [Q44 公开问卷页面（2026-10-27 记录，**待开发**，计划的其余决定待确认）](QuizBuks-plans-Q44-public-quiz-pages)
 - [Q47 客户匹配（计划，2026-10-27 确认；Q47a 实现中）](QuizBuks-plans-Q47-audience)
 - [Q5 答题（后端，约 9–10 天）— 实施计划](QuizBuks-plans-Q5-answering)
