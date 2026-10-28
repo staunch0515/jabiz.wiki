@@ -63,6 +63,7 @@
 - [Q47 客户匹配（计划，2026-10-27 确认；Q47a 实现中）](QuizBuks-plans-Q47-audience)
 - [Q49 上架 Google Play 与 App Store（规划，2026-10-28，待确认）](QuizBuks-plans-Q49-mobile-apps)
 - [Q49b Android App（TWA）（2026-10-28 确认）](QuizBuks-plans-Q49b-android)
+- [Q49d 上架资料（2026-10-28 确认）](QuizBuks-plans-Q49d-store)
 - [Q5 答题（后端，约 9–10 天）— 实施计划](QuizBuks-plans-Q5-answering)
 - [Q50 中国大陆只用网页与 PWA（2026-10-28 确认）](QuizBuks-plans-Q50-china-web)
 - [Q6 充值与支付（后端，约 10–12 天，分 Q6a / Q6b）— 实施计划](QuizBuks-plans-Q6-payments)
@@ -86,3 +87,12 @@
 - [S3b：套餐页、用量提示与店面的 "Powered by QuizBuks"（计划已确认 2026-10-27，"默认建议"）](QuizBuks-shopify-S3b-ui)
 - [S4：上架收尾（计划已确认 2026-10-27，"默认建议"）](QuizBuks-shopify-S4-launch)
 - [QuizBuks for Shopify：应用商店资料草稿（S4a，计划 Q-S4-6）](QuizBuks-shopify-S4-listing)
+
+## store
+
+- [Google Play 内容分级与目标受众（Q49d-1）](QuizBuks-store-play-content-rating)
+- [Google Play 数据安全表（Q49d-1）](QuizBuks-store-play-data-safety)
+- [Google Play store listing (English)](QuizBuks-store-play-listing.en)
+- [Google Play ストアの掲載情報（日本語）](QuizBuks-store-play-listing.ja)
+- [Google Play 商店信息（中文）](QuizBuks-store-play-listing.zh)
+- [Google Play 的审核说明（Q49d-1）](QuizBuks-store-play-review)
