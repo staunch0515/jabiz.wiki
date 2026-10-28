@@ -1,0 +1,1062 @@
+> 自动生成，请勿在 Wiki 上编辑。来源：[`docs/ROADMAP.md`](https://github.com/staunch0515/jabiz/blob/1.3/platform/docs/ROADMAP.md)（分支 `1.3/platform`）。
+
+> 第 2 / 2 部分（文档过长，按章节分页）：[1](Platform-ROADMAP) · **2**
+
+### 16p 降低 `LEDGER_POST` 与每个流程的平台开销（10–12 天）
+
+由 QuizBuks 提出：Q10a 压测（`1.2/quizbuks-10a2-admission` 的 `docs/quizbuks/perf/Q10a-load-test.md` §4–§8）的退路 R2（Q5 平台缺口 14）连同同一节列出的"平台通用开销"。
+2026-10-16 需求方决定先做 R2（平台），再做 QuizBuks 的锁拆分。补充 D4、D6、D11、D14、D27，需新增决策 **D46**（见"待确认 P-1"，草稿在本节末尾），不取代任何决策。
+线 1.2 内兼容：接口、错误码与表结构不变，只加一个平台迁移（`V40`，一个函数），不开新线。
+分支 `1.2/phase-16p-ledger-post-cost`，从 `1.2/platform`（`961b4b3`，16o 已合入）拉出。
+
+**16p 状态**：计划已确认（2026-10-16，P-1–P-12 按缺省；P-8 只适用于 16p-2）。**16p-1 ✅ 已合并**（#165，分支 `1.2/phase-16p1-ledger-post-local`）；
+QuizBuks 重测后先做了锁拆分（#167），再做 16p-2。**16p-2 ✅ 已实施**（分支 `1.2/phase-16p2-write-buffer`，待合并；2026-10-16 确认 P-2、P-8）。
+
+**16p-2 实施说明**（详见 D46 的"实现说明（16p-2）"与 `docs/perf/phase-16p-statements.md`）：
+- 实测（`StatementBudgetIT`，开 / 关）：`LEDGER_POST` 子流程自身 5 → 2（含根流程的事务 7 → 5）、根流程 6 → 5、`LEDGER_REVERSE` 10 → 10、`ORDER_PLACE` 13 → 11、`ORDER_SHIP` 16 → 13（评审前 12，见下）、
+  带幂等键的根流程 4 → 3、按已知版本更新 4 → 4、`HoldLock` 3 → 3；开关关时与 16p-1 逐项相同（`StatementBudgetWithoutHeldWritesIT`）。
+- 做法：缓冲随事务（`R2dbcStorageEngine` 的最外层事务）；缓冲中只有插入时随没有时限的平台查询以 `WITH … SELECT * FROM (<查询>) jabiz_m WHERE (<各部分计数之和>) >= 0` 发出（通常的计划中是先于查询的一次性的门）；
+  缓冲的更新 0 行时在其位置以 `jabiz_stale_<n>` 的转换失败中止语句，回滚后再读给出原来的 404 / 409；子流程的操作号由根流程的插入预取（至多 8 个，按 `CallProcess` 步骤数）。
+- 与计划不同之处：①应急开关关时回到 16p-1（验收标准），不是 P-8 所写的逐条执行（逐条执行仍是测试钩子）。②子流程的 `op_process` 能缓冲靠根流程预取操作号（计划未写如何在不发语句时取得号码）；
+  未调用的子流程留下空号。③时态实体的时间线读取按声明的表判断（明细总与版本同时写出），不按文本中的 `op_process_item`。④阻塞步骤与 `inNewTransaction` 之前也写出（计划未列）：
+  阻塞步骤可能调用外部系统，不应在一个注定失败的写入之后执行。⑤有时限的查询（数据视图）从不携带缓冲，先单独写出（评审 M2）。⑥模板一律先写出（计划只写按表名判断）。
+  ⑦启动检查记下 schema 中视图读的表，并把 `op_process`、`op_process_result` 加入查找其他触发器的共享表。⑧`DictionaryRegistry.databaseDictionaries` 改经存储引擎，新增 ArchUnit 规则。
+- **独立评审的修正**（中 2、低 7）：M1 一次性的门取决于计划（规划器证明查询为空时丢掉条件），缓冲中有更新时从不携带、单独写出（检查项在选择列表中，总会执行）；
+  M2 有时限的读取不携带（时限与 503 只属于读取），`ORDER_SHIP` 因此 12 → 13、`LEDGER_REVERSE` 9 → 10；L1 只认确切的 `jabiz_stale_N` 消息与函数；L2 更正快照与外键检查的说明；
+  L3 之后的步骤才冲突的缓冲写入单独报告；L4 `op_process`、`op_process_result` 的触发器只停止缓冲（`holdsShared`），不影响 16p-1 的合并；L5 ArchUnit 规则移到 `PlatformArchRules`，检查全部类与子类型、更多入口；
+  L6 驱动的预备语句缓存缺省无上限，现缺省 256（`jabiz.storage.prepared-statement-cache-queries`）；L7 同一事务中再开始的根流程替换剩下的预取号，子流程只取大于父流程的号。
+  新增测试见 D46 ⑫；QuizBuks 的预估不变（提交锁内的读取都在缓冲为空时，7 条）。
+- 示范压测（同一 jar，开关关 / 开交替各两轮；评审之前测得，`ORDER_SHIP` 当时 12 条）：发货约 67.4 → 71.4 次 / 秒（+6 %）、p50 147 → 139 ms，下单 71.7 → 75.4 次 / 秒（本机 CPU 饱和、发货不在热门锁上）；
+  QuizBuks 提交的发布锁内 14 → 7 条（预估），每个热门发布约 50 次 / 秒很可能达到、1.3 倍余量不确定，以 Q10 应用分支上的重测为准（`docs/perf/phase-16p-statements.md`）。
+- 测试：`HeldWritesIT`（23，评审后）与开关关时的同一组；`WriteCombiningIT`、`IntegrityIT`、`ForeignTriggersIT`、`DictionaryRegistryIT`、`HoldLockIT`、`ProcessEngineIT`、`ImportIT`、`StatementBudgetIT` 各在开关关时再跑一次
+  （`…WithoutHeldWritesIT`）；`ScenarioWithoutHeldWritesTest` 在开关关时回放全部场景并与同一快照比较；runtime 单元测试 `WriteBatchTest`（更新的部分、门、分块）、`R2dbcStorageEngineStatementsTest`、`TransactionStateTest`。
+
+**16p-1 实施说明**（详见 D46 的"实现说明（16p-1）"与 `docs/perf/phase-16p-statements.md`）：
+- 实测：`LEDGER_POST` 子流程 27 → 5、根流程 28 → 6、`LEDGER_REVERSE` 30 → 10、`ORDER_SHIP` 47 → 16、`ORDER_PLACE` 29 → 13、按已知版本更新 8 → 4（更新本身 3 → 1）、`HoldLock` 4 → 1、带幂等键的根流程 7 → 4（`StatementBudgetIT`，确切值）；
+  示范压测发货约 52 → 77 次 / 秒、p50 205 → 129 ms。
+- 与计划不同之处：①T5 的合并读取不经 `to_jsonb` 还原，改为各读取的列按编号连接（`VALUES` 加 `LEFT JOIN`），类型由驱动按原样解码；等价性以对应用每个数据视图的比较测试（`WriteCombiningIT`）代替 jqwik 属性测试。
+  ②T4 的合并：每个变更的未知目标一条，一次提交中两个以上未知的（插入的）目标先一起预取。③T7 之外，不在读集中的普通实体更新同样把更新、审计与事件合成一条（3 → 2）。
+  ④按已知版本更新的审计与事件以 `jsonb_populate_record` 随更新写出（`String` 参数在 `INSERT … SELECT` 中不能按列推断类型）。⑤`queryMany` 读主引擎，不读副本。
+  ⑥`LEDGER_POST` 的"检查维度与来源"与"读科目"两个步骤合成一个（`CheckPosting`）。⑦新增观测 `jabiz.process.statements`。⑧计划中的分支名 `1.2/phase-16p1-statement-cost` 改为 `1.2/phase-16p1-ledger-post-local`。
+- 测试：`StatementBudgetIT`（9 个预算）、`WriteCombiningIT`（17：时态插入的重复主键、同一提交的重复、只写一次、声明的唯一约束与重复主键的映射、多行分录的平衡触发器 `JZ002`、合并与逐条写出的审计逐行相同、
+  引用的缺失与删除、写集与读集、只从默认视图复用、先读后删再引用、按已知版本更新的 409 / 404 / 违规 / 审计前值 / 失效、每个数据视图的合并读取等价、恒假条件不发语句）、
+  `HoldLockIT` 新增 2（短上限之后事务的上限照旧、并发的重复幂等键受同一语句先设的上限约束）、`MetaModelConsistencyCheckerIT` 新增 1（其他触发器 → 告警且不合并）、`ObservabilityIT`（新指标）、
+  runtime 单元测试 `WriteBatchTest`、`R2dbcStorageEngineStatementsTest`、`TransactionStateTest`、core `QueryCompilerTest`（恒假条件）；断言语句文本的 IT 改用 `SqlStatementLog.writing / mutatedTables / insertedTables`（识别 `WITH` 中的子语句）。
+  封存与校验（`IntegrityIT`）、Outbox、幂等（`ProcessEngineIT`）、唯一性（`TemporalUniqueAndScopeIT`）、导入的保存点（`ImportIT`）与全部场景回放照旧通过（写入现在都经合并），场景快照不变。
+- **独立评审的修正**（无严重或高的问题）：M1 审计的 `changes` 恢复以紧凑文本绑定（列是 `text`；曾误存为 `jsonb` 的规范文本），两条路径都断言确切文本；
+  L1 字典读取经存储引擎（同一提交中新加的字典项可用），事务中读到的字典项不缓存；L2 一条语句中各表按登记顺序写出（`WITH … RETURNING 1` 由主查询依次读取），
+  后面变更以非数据库错误失败时先写出之前的行，最早的冲突优先；L3 有平台之外的触发器（schema、替代表、共享表）时不复用读到的实例，`inNewTransaction` 结束后挂起的事务忘掉全部；
+  L4 新事务中不带 `TransactionLockTimeout`；L5 触发器检查覆盖替代表与共享表；L6 新增并发的普通唯一索引与 D6 竞争、合并写入后的封存与篡改发现、按已知版本更新的审计与事件与逐条写出逐字段相同（含敏感与 `auditMasked`）、
+  保存点回滚后的引用 `REFERENCE_NOT_FOUND`（引擎层的保存点，导入所用的同一机制）；I1 插入也计入 10 000 的上限；I2、I3 的局限写入 D46；I4 `jabiz_xact_lock` 设 `search_path = pg_catalog`（V40 尚未合并，原地修改）。
+  `AdmissionGatePropertyTest` 的偶发失败属 16o，另由 `1.2/fix-admission-gate-order` 修正。
+- 已知限制：按已知版本更新以变更中的主键原样查读集（主键以另一种形式给出时照旧先读，只是不省语句）；一个事务至多记 10 000 个读到的实例；合并的读取只在各读取的查询时限相同时合成一条。
+
+**目标**：每次流程执行的**往返语句数**大幅减少，而每一项保证不变。Q10a 测得锁内每条语句约 0.78 ms，其中约 0.70 ms 是客户端往返（数据库执行合计只占锁内时间的约 15 %），
+吞吐 ≈ 1 /（锁内语句数 × 往返）。所以本阶段只减少语句，不减少写入的行：同样的版本行、操作明细、审计、事件与幂等结果，在同一事务内写入。
+
+**现状：逐条清单**（在 `961b4b3` 上测得：本机 PostgreSQL 16，专用库开 `log_min_duration_statement = 0`，运行 `LedgerEnhancementsIT`、`CommerceIT`，按事务整理语句日志；与 Q10a 的 27 条一致）
+
+1. **`LEDGER_POST` 作为子流程**（QuizBuks 提交的形态：2 条分录、2 个以实体为来源的维度（用户、发布）、1 个来源单据（会话））：**27 条**。
+
+| # | 语句 | 条数 | 为什么存在 | 类别 |
+|---|---|---|---|---|
+| 1 | `SELECT nextval('op_process_seq')` | 1 | 子流程的操作号（`ProcessSequence`） | 操作记录 |
+| 2 | `INSERT INTO op_process` | 1 | 子流程本身是一次操作（D11 第 1 条） | 操作记录 |
+| 3 | `pg_advisory_xact_lock_shared('jabiz.ledger.accounts')` | 1 | 科目层级锁：过账与"科目改为汇总"不互相越过（D24，`LedgerAccountCheck`） | 完整性 |
+| 4 | 维度取值核对：每个本次用到、以实体为来源的维度一条（字典维度经 `DictionaryRegistry` 的缓存，0 条） | D（QB 2） | `LEDGER_DIMENSION_INVALID` | 校验 |
+| 5 | 来源单据存在：经来源实体默认视图的 `findById` | S（QB 1） | `LEDGER_SOURCE_NOT_FOUND` | 校验 |
+| 6 | 读科目：`QueryEntities`，`account_code IN (…)` | 1 | 科目存在、启用、非汇总 | 校验 |
+| 7 | 交易：读该实例的全部版本（时间线） | 1 | 新实例"是否已存在"（`TemporalWriter.insert`） | 完整性（写前检查） |
+| 8 | 交易：`INSERT INTO entity_registry` | 1 | 时态实例登记，其他表的外键目标（D4） | 完整性 |
+| 9 | 交易：`INSERT INTO ledger_transaction_version` | 1 | 数据本身 | — |
+| 10 | 交易：`INSERT INTO op_process_item` | 1 | 操作明细（历史、撤销，D4） | 操作记录 |
+| 11 | 交易：`INSERT INTO sys_audit_record` | 1 | 审计（D27 第 1 条） | 审计 |
+| 12 | 交易：`INSERT INTO sys_outbox_event`（`publishChanges`） | 1 | 实体变更事件（D14 第 4 条） | 事件 |
+| 13 | 每条分录：引用 `transactionId` 存在（重读刚插入的交易，经交易视图及其数据期限范围） | N | `REFERENCE_NOT_FOUND` | 校验 |
+| 14 | 每条分录：引用 `accountId` 存在（重读第 6 条刚读过的科目） | N | 同上 | 校验 |
+| 15 | 每条分录：时间线 | N | 同第 7 条 | 完整性（写前检查） |
+| 16 | 每条分录：`entity_registry`、`ledger_entry_version`、`op_process_item`、`sys_audit_record` | 4N | 同第 8–11 条 | 完整性、数据、操作记录、审计 |
+| — | 封存（D27 第 4 条） | 0 | 由任务 `INTEGRITY_SEAL` 事后按"有没有条目"封存，不在写入路径上 | 封存 |
+| — | 借贷平衡 | 0 | `LedgerPosting.validate` 在内存；数据库的延迟约束触发器在 `COMMIT` 时逐行再查（不是往返） | 完整性 |
+| — | 只写一次、只追加触发器 | 0 | 唯一索引与 `BEFORE UPDATE/DELETE` 触发器，插入时不发额外语句 | 完整性 |
+| — | 幂等结果 | 0 | 子流程不写（D11 第 1 条） | 幂等 |
+
+   公式：子流程 = 10 + D + S + 7N（QB：10 + 2 + 1 + 14 = 27）；根流程再加设 `lock_timeout` 1 与 `COMMIT` 1 = 12 + D + S + 7N（实测 N=2 时 26，N=2、S=1 时 27，N=4、D=1 时 41）。
+   **27 条 = 写入 14 条（`op_process` 1、交易 5、分录 8，每行一个往返）+ 序号 1 + 科目锁 1 + 校验读取 4 + 写前的重复检查与重读 7（第 7、13–15 条）。**
+
+2. **平台提交路径的每一种写入**（`DatasetEntityManager`、`TemporalWriter`、`VersionAppender`、`TemporalStore`、`AuditRecorder`、`Outbox`、`OperationRecorder`）：
+
+| 情形 | 语句 | 各自为什么 |
+|---|---|---|
+| 根流程开始 | 设 `lock_timeout` 1、`nextval` 1、`INSERT op_process` 1 | 事务内一切锁等待有上限（06 §4.1）；操作号；D11 第 1 条（带幂等键时，并发的重复请求在这里的唯一约束上等待，D11 第 4 条） |
+| 子流程开始 | `nextval` 1、`INSERT op_process` 1 | 同上 |
+| `HoldLock` | `current_setting` 1、`set_config` 1、取锁 1、恢复 1 | 只对这一条锁语句用步骤或执行选项的等待上限，之后恢复事务的上限（14o、16k） |
+| 普通实体插入 | 每个写入的引用字段 1 + `INSERT` 1 + 审计 1 + 事件 0/1 | 引用存在（经目标默认视图的范围）；D27；D14 |
+| 普通实体更新 | **先读** 1 + 改动的引用字段各 1 + `UPDATE … WHERE version = :v` 1 + 审计 1 + 事件 0/1 | 先读取得版本、前值（审计）、状态（生命周期与守卫）、范围；CAS 防并发 |
+| 普通实体删除 | 先读 1 + 每个指向它的引用 1 + 保留与保全 0–2 + 删除 1 + 审计 1 + 事件 0/1 | `STILL_REFERENCED`、D27 第 5 条 |
+| 时态插入 | 引用各 1 + **时间线** 1 + 唯一约束（每组值：大小写折叠 0/1、咨询锁 1、查 1，D6）+ `entity_registry` 1 + 版本行 1 + 明细 1 + 审计 1 + 事件 0/1 | 同上；D6 |
+| 时态更新 | 时间线 1 + 改动的引用各 1 + 唯一约束（只在改到约束字段时）+ 版本行 1 + 明细 1 + 审计 1 + 事件 0/1；每个变基副本再加版本行、明细、审计各 1 | D1 的变基需要全部版本 |
+| `PublishEvent` | `INSERT sys_outbox_event` 1 | D14 第 2 条：与业务写入同一事务 |
+| 幂等结果 | `INSERT op_process_result` 1 | D4 第 3 条（只在带 `Idempotency-Key` 的根流程） |
+| 条件为空的查询 | 1（`… AND 1 = 0`） | 无（`QueryEntities` 的 `In` 为空列表时照样发语句） |
+| `COMMIT` | 1 | — |
+
+3. **示范 `ORDER_SHIP`**（`app`；取订单锁、读订单、行与库存，两个时态实体的更新，以子流程 `LEDGER_POST` 记销售：2 条分录、来源为订单、无维度）：**47 条**（含 `COMMIT`）：
+   根流程开始 3、`HoldLock` 4、读 3、`LEDGER_POST` 25、读客户与客户账户 2（后者条件为空：`1 = 0`）、库存更新（时间线、版本、明细、审计）4、订单更新（同上 + 事件）5、`COMMIT` 1。
+4. **QuizBuks 提交**（Q10a §4.2，取得发布锁之后到 `COMMIT`）：**48 条**——恢复超时 1、重读会话、计数、卡片 3、钱包锁 4、读钱包 1、`LEDGER_POST` 27、事件 1、
+   写会话、计数、钱包（普通实体：先读、更新、审计）9、幂等结果 1、`COMMIT` 1。开始的锁内 12 条：恢复超时 1、读 3、插入会话（2 个引用检查、插入、审计）4、计数（先读、更新、审计）3、`COMMIT` 1。
+
+**设计**
+
+不变的约束（每一项都有测试，见"测试"）：借贷平衡（写前校验 + 提交时的延迟触发器）、科目与维度与来源的校验及其错误码、科目层级锁的顺序（锁在读科目之前）、只写一次、只追加触发器、
+审计记录的内容（同样的行、同样的前后值与遮蔽）、封存与校验（D27）、Outbox 与业务写入同一事务、幂等（D4、D11 第 4 条）、唯一性"取锁之后的新语句再查"（D6）、违规一次报全（D11 第 6 条）。
+
+分两步做，中间实测（见 P-2）：**16p-1** 只改单个步骤或单次提交之内的做法（局部、各自可单独回退）；**16p-2** 让写入在事务内缓冲，跨步骤与提交合并到下一条必须发出的语句上。
+
+**16p-1：局部的减少**
+
+- **T1 `HoldLock` 一条语句**：
+  - 等待上限与事务已设的 `lock_timeout` 相同（没有步骤与执行选项的更短上限，最常见）时，只发取锁语句。事务的上限由执行器在开始时设定并放进 Reactor 上下文，`HoldLock` 不再读 `current_setting`。
+  - 上限更短时，调用新的平台函数 `jabiz_xact_lock(key text, shared boolean, timeout text)`（迁移 `V40__xact_lock.sql`，plpgsql：读当前值、`set_config(…, true)`、取锁、恢复，一条语句之内按顺序执行）。
+    超时照旧是 SQLSTATE 55P03 → 409 `busy()`；超时时事务已中止，恢复与否无关。
+  - 省：每个 `HoldLock` 3 条（QB 钱包锁 3 条，发布锁之后的恢复 1 条在锁内）。
+  - 风险：低。函数要随平台迁移进入每个 schema（测试的独立 schema 同样由 Flyway 建）。
+  - 测试：`HoldLockIT` 原有用例（共享与排他、步骤上限 409、执行选项的上限）+ 新增"短上限的锁之后，事务中的行锁等待仍用事务的上限"（证明恢复了）+ 语句预算。
+- **T2 操作记录一条语句**：
+  - 根流程：`INSERT INTO op_process (…) SELECT nextval('op_process_seq'), … FROM (SELECT set_config('lock_timeout', :t, true)) s RETURNING process_seq_id`（子查询中的易变函数先于插入执行）；子流程：`nextval` 写进 `INSERT … RETURNING`。
+  - 只在使用缺省的 `DatabaseProcessSequence` 时这样做；应用替换了 `ProcessSequence` Bean 时照旧两条。
+  - 省：根流程 2 条，子流程 1 条（QB 的 `LEDGER_POST` 在锁内省 1 条）。
+  - 风险：并发的重复幂等请求在这条语句的唯一约束上等待，等待须受同一语句先设的 `lock_timeout` 约束。测试：`ProcessEngineIT` 的并发重复请求（第一个提交后第二个重放、第一个回滚后第二个执行）+ 等待上限。
+- **T3 时态插入不先读时间线**：
+  - 新实例不可能已有版本，除非主键重复：`entity_registry` 的主键（以及只写一次实体的主键唯一索引、`(主键, version_no)` 唯一约束）在数据库中保证这一点。
+    插入不再读时间线，`entity_registry_pkey` 的冲突映射为今天同样的 `ConcurrentUpdateException`（"already exists"，409）。只对 `INSERT`；更新、删除、取消预定照旧读时间线（D1 的变基需要全部版本；见 P-4）。
+  - 省：每个时态插入 1 条（`LEDGER_POST` 3 条）。
+  - 风险：错误来自数据库而不是写前检查；保存点内（导入）同样只回滚到保存点。测试：以已有主键插入 → 同样的 409 与响应体；同一提交中两个相同主键；导入中一行重复只拒该行。
+- **T4 引用检查复用本事务的读写**：
+  - 不再查：目标是本事务中经平台**插入**的（写集），或本事务中经**目标的默认数据视图、同一范围、同一时间切片**读到的（读集：`LoadEntity`、`QueryEntities`、`DatasetEntityManager` 的读取登记实例的主键）。
+    读集只记"存在且在范围内"，任何对该实例的平台写入使之失效。数据期限经引用的范围（`withinDataPeriod("引用字段", …)`）不复用，照查。
+  - 其余的：同一次提交中的全部引用检查合成一条语句（每个目标一支 `= ANY(:ids)`，`UNION ALL`），缺少的照旧一次报全。
+  - 省：`LEDGER_POST` 4 条（交易是写集、科目是读集）；QB 开始 1–2 条（发布与版本若在本事务中经默认视图读过即 0）。
+  - 为什么不弱化：今天的引用检查也不锁目标行（READ COMMITTED），保证的是"目标在本事务的某条语句中存在且在范围内"；本事务中更早的读取同样满足它，之后的并发删除今天同样看不到。
+    科目层级的竞态仍由科目锁与 `LedgerAccountCheck` 防住（锁在读科目之前，不变）。
+  - 测试：目标不存在、被删除、在调用者范围之外、在数据期限之外 → 照旧 `REFERENCE_NOT_FOUND`；读集来自另一个视图或另一个范围时不复用；本事务先读后删再引用 → 照旧拒绝。
+- **T5 校验读取合成一条**：
+  - 新增 `DatasetEntityManager.queryMany(List<读取>)`：每个读取照旧由 `QueryCompiler` 编译（范围、数据期限、逻辑删除、时间切片都不变），
+    包成 `SELECT :k AS jabiz_q, to_jsonb(r) AS jabiz_row FROM (计划) r`，以 `UNION ALL` 一条语句执行，按 `jabiz_q` 分开后经 `FieldValueCoercer` 还原为实例。
+  - `CheckPosting` 与"读科目"合成一个步骤：全部维度的取值、来源单据与科目一条语句（错误码与报告方式不变：每个维度、每条分录各自报告）。
+  - 科目锁**仍是单独、在前的一条**：同一语句的快照在语句开始时取得，若在语句中等锁，读到的是等锁之前的科目，会让"科目改为汇总"越过过账。
+  - 平台步骤 `QueryEntities.all(…)`（多个读取一个步骤）同样开放给应用（QuizBuks 的锁内重读可以用它，不在本阶段）。
+  - 省：D + S 条（QB 3 条）。
+  - 风险：经 JSON 还原的类型（`numeric` 的小数位、`timestamptz`、`uuid`、数组、`jsonb` 的多语言文本、敏感与遮蔽字段）。测试：jqwik 对每种语义类型比较"直接读"与"经 `queryMany` 读"得到的实例完全相同；
+    `LedgerEnhancementsIT` 的维度与来源用例照旧通过。
+- **T6 一次提交的写入合成一条**（`commitBatch` 之内）：
+  - 一次 `commitBatch` 的全部读取（时间线、引用、唯一约束的锁与查询、保留检查）照旧先发；全部插入行（`entity_registry`、版本行、普通实体的行、`op_process_item`、`sys_audit_record`、`sys_outbox_event`）
+    收集起来，以**一条**语句写出：每张表一个多行 `INSERT … VALUES (…), (…)`（行序即登记顺序，自增的 `record_no` 顺序因此不变），多张表用数据修改的 CTE 连成一条。
+    非延迟的外键在语句结束时检查（同一语句中先登记的 `entity_registry` 行可见）；平衡触发器照旧在 `COMMIT` 时逐行执行。
+  - 绑定参数超过 30 000 个时分成多条（PostgreSQL 上限 65 535）。
+  - 冲突映射：按约束名映射回当初的那一处（声明的唯一约束 → 400 `UNIQUE_VIOLATION`、`entity_registry_pkey` → 409、`(主键, version_no)` → 409 stale），与逐条执行时相同。
+  - 启动检查 `METAMODEL` 增加一项：批量写入的表上除平台的触发器（只追加、账本平衡）外若另有触发器，该实体不合并写入（告警），因为别的触发器可能依赖逐条执行的顺序。
+  - 省：`LEDGER_POST` 交易 5 → 1、分录 8 → 1（T3、T4 之后），共 11 条；`ORDER_SHIP` 的库存与订单更新（时态）各省 2、3 条（时间线照读，版本、明细、审计与事件合成一条）。
+  - 风险：最大的一项局部改动（`TemporalStore.append`、`VersionAppender`、`AuditRecorder`、`Outbox`、`OperationRecorder` 改为"产出行"，由提交写出）。测试见下：审计内容逐行相同、封存与校验、只追加触发器、平衡触发器、冲突映射、场景快照不变。
+- **T7 普通实体按已知版本更新（不先读）**：
+  - 更新的实例在本事务中经平台读过（读集中有完整状态与版本），且写入视图的范围能在内存中判断（`DatasetEntityManager.withinScope`）时，以读集中的状态为"当前"：
+    不再先读；`UPDATE … WHERE pk = :id AND version = :v` 与审计、事件合成一条（`WITH u AS (UPDATE … RETURNING 1), a AS (INSERT INTO sys_audit_record … SELECT … FROM u) …`），**只有更新成功时才写审计与事件**。
+  - 为什么等价：每次平台写入都使版本加一，普通表只经 `DatasetEntityManager` 写入（模板只读；启动检查与 ArchUnit 保证没有别的写入途径），所以版本相同即状态相同；
+    生命周期、守卫、不可变字段、检查与审计前值都按这个状态计算，与先读的结果相同。
+  - 失败路径：CAS 更新 0 行时再读一次，区分今天的 404（已删除或不在范围内）与 409（版本不同），响应与今天相同。
+  - 读集的实例在本事务中被平台写过即失效；敏感字段若不在读取结果中，该实例不进读集（照旧先读）。
+  - **时态实体不做**：当前版本的版本号不一定是最大的版本号（追溯更正在过去生效、版本号更大），"读到的版本 + 1"可能冲突，变基也需要全部版本（见 P-4）。
+  - 省：每次更新 2 条（QB 写会话、计数、钱包 9 → 3）。
+  - 测试：并发修改（另一事务在读取与提交之间更新）→ 同样的 409；已删除 → 404；非法迁移、守卫、不可变字段 → 同样的违规；审计前值与逐条执行时相同；读集失效（本事务先写后再更新）。
+- **T8 条件恒假的查询不发语句**：`In` 为空列表等在编译时即为假的条件直接返回空结果。省：`ORDER_SHIP` 1 条（QB Q10a §5.2 提到的 `1 = 0`）。测试：`QueryCompiler` 单元测试 + IT。
+
+**16p-2：事务内写缓冲**
+
+- **T9 写缓冲**（`R2dbcStorageEngine`，事务的 Reactor 上下文中）：T6 的"一次提交的行"扩大为"整个事务中尚未写出的行"：
+  - **可缓冲**：T6 的各表、子流程的 `op_process`、`PublishEvent` 的事件、幂等结果、T7 的按已知版本更新（连同其审计与事件，写出时逐个核对更新行数）。
+  - **不缓冲**：根流程的 `op_process`（并发的重复幂等请求要尽早在唯一约束上等待）、`sys_event_consumption`（D14 第 3 条：重复投递要在主键上等待）、编号（`AssignNumber`、`NumberSequence`）与其他平台记录、
+    经 `DatabaseClient` 直接执行的语句（现有：`DictionaryRegistry`、`DatabaseProcessSequence`、启动时的检查；它们执行前先写出缓冲，ArchUnit 规则限定 `DatabaseClient` 的使用者）。
+  - **写出规则**：下一条必须发出的语句若读或写缓冲中的表（按编译出的计划与写入的表名判断），先单独写出；否则缓冲的行作为前置 CTE 随这条语句一起发出（取锁语句、读别的表的查询、更新别的表）。
+    保存点之前与之内（`inSavepoint`：建立前写出，释放前写出，回滚时丢弃保存点之后缓冲的行）、`COMMIT` 之前一定写出。
+  - **错误**：写出时的冲突按 T6 的映射报告同样的错误码；日志写明行来自哪个步骤。
+  - **应急开关**：`jabiz.storage.write-batching.enabled=false` 回到逐条执行（同一份代码，只是每次登记行都立即写出），也用于等价性测试。
+  - 省（16p-1 之后）：QB 提交 16 → 9、开始 7 → 5–6；`LEDGER_POST` 子流程 5 → 2（取科目锁时带上子流程的 `op_process`，读取 1 条，写入随父流程的下一条语句）。
+  - 风险：横切存储层，最难调试。缓解：开关、等价性测试（全部场景回放开与关逐字段相同）、写出规则只按表名判断（保守）、ArchUnit。
+
+**不做的**
+
+| 想法 | 为什么不做 |
+|---|---|
+| 跨事务缓存科目、维度取值 | 科目可变（启用、汇总、删除），维度取值的实例可删除；多实例下缓存的失效需要 `LISTEN/NOTIFY` 或每次再查一次版本（又是一条语句）。合并后锁内的读取只剩 1 条，缓存最多再省这 1 条。维度定义本来就是 Bean；字典已有缓存与失效规则，不变 |
+| 时态更新不读时间线 | 见 T7：版本号与变基需要全部版本；以后可按"只读当前版本与最大版本号"缩小，另行决定（P-4） |
+| R2DBC 管线（不等回答就发下一条） | 驱动的行为与错误顺序不受平台控制；T6、T9 已用一条语句拿到同样的效果，且语义清楚 |
+| `unnest` 数组代替多行 `VALUES` | `changed_fields` 是每行一个 `text[]`，`unnest` 会把二维数组展平；多行 `VALUES` 与今天的单行插入类型绑定相同。见 P-5 |
+| 把科目锁并进读科目的语句 | 快照在语句开始时取得（见 T5），会削弱 D24 的层级保证 |
+
+**预估的收益**（方法同 Q10a §6：锁内每条语句约 0.70 ms 往返 + 数据库执行；数据库执行不变——写入的行一样多）
+
+| 流程 | 现在 | 16p-1 后 | 16p-2 后 |
+|---|---|---|---|
+| `LEDGER_POST` 子流程（QB 形态） | 27 | 5（`op_process` 1、科目锁 1、合并读 1、交易 1、分录 1） | 2 |
+| `LEDGER_POST` 根流程（2 条、1 个维度、来源，含 `COMMIT`） | 28 | 6 | 5 |
+| `ORDER_SHIP`（含 `COMMIT`） | 47 | 16 | 12 |
+| QB 提交：锁内 | 48 | 16 | 9 |
+| QB 开始：锁内 | 12 | 6–7 | 5–6 |
+
+QB 提交锁内 48 → 16（16p-1）的明细：恢复超时 1 → 0（T1）、重读 3 → 3（应用）、钱包锁 4 → 1（T1）、读钱包 1、`LEDGER_POST` 27 → 5（T2–T6）、事件 1、写会话、计数、钱包 9 → 3（T7）、幂等结果 1、`COMMIT` 1。
+16p-2 再把事件、三次更新、幂等结果与 `LEDGER_POST` 的写入合成 `COMMIT` 前的一条：3 + 1 + 1 + 2 + 1 + `COMMIT` 1 = 9。
+
+| | 每次完成的锁内时间（开始 + 提交） | 预估吞吐（单个热门发布） |
+|---|---|---|
+| 现在（R1，实测） | 12.0 + 37.5 = 49.5 ms | 约 20 次 / 秒 |
+| 16p-1 | 约 6.5 + 16.5 = 23 ms | **约 38–43 次 / 秒** |
+| 16p-2 | 约 5.5 + 12 = 17.5 ms | **约 50–57 次 / 秒**（模型，未实测） |
+| 16p-2 + 锁拆分（Q10a §6.5） | max(5.5, 12) ms | 约 80 次 / 秒（理论上限，锁外工作与 CPU 会先成为瓶颈） |
+
+- 每次完成的全部语句（Q10a：约 130 条，含读者与事件消费）同样减少，数据库与应用的 CPU 随之下降；Q10a §8 显示 CPU 饱和时吞吐会减半，所以真实的收益可能大于模型。
+- 大语句（一条写十几行）的数据库执行时间比一条单行插入长，模型按"数据库执行不变"估计，偏乐观约 1–2 ms；**以 Q10 的压测为准**。
+- 16p-2 若实测达到约 50 次 / 秒，QuizBuks 的锁拆分可能不再需要（P-10）。
+
+**模块与类**
+
+| 模块 | 类 / 文件 | 改动 |
+|---|---|---|
+| runtime | `process.steps.HoldLock`、`process.ProcessExecutor`、迁移 `db/jabiz/V40__xact_lock.sql` | T1、T2 |
+| runtime | `operation.OperationRecorder`、`process.DatabaseProcessSequence` | T2（`INSERT … RETURNING`）、T9（行产出） |
+| runtime | `TemporalWriter`、`temporal.TemporalStore`、`temporal.VersionAppender` | T3、T6 |
+| runtime | `DatasetEntityManager`（`verifyReferences`、`update`、`queryMany`、读集与写集）、`process.ChangeSetCommitter` | T4、T5、T6、T7 |
+| runtime | `audit.AuditRecorder`、`event.Outbox` | 产出行而不是直接执行（T6、T9） |
+| runtime | `storage.StorageEngine`、`storage.R2dbcStorageEngine`（新 `WriteBatch`：多行与 CTE 的渲染、绑定分块、约束名映射；T9 的事务缓冲、保存点） | T6、T9 |
+| runtime | `query.QueryCompiler`（恒假条件） | T8 |
+| runtime | `ledger.CheckPosting`、`ledger.LedgerProcesses`（合并的校验读取步骤） | T5 |
+| runtime | `process.steps.QueryEntities`（`all(…)`） | T5（开放给应用） |
+| runtime | `entity.MetaModelConsistencyChecker`（批量写入的表上的其他触发器）、ArchUnit（`DatabaseClient` 的使用者） | T6、T9 |
+| runtime | `observability.PlatformObservations` | 观测 `jabiz.process` 增加每次的语句数（分布，标签只有流程名，D16） |
+| app 测试 | `it.fixture.SqlStatementLog`（按连接与事务分组）、`it.process.StatementBudgetIT`（新） | 语句预算 |
+| app | `loadTest`：`LOAD_SHIP=yes`（下单后发货，发货过账） | 示范压测 |
+| docs | 09 D46；06 §3.1、§4.1；04 §2（插入靠登记表主键）；03（`queryMany`、读集）；11 §1（`LEDGER_POST` 的语句）；21 §1（审计与数据同一语句写出，仍同一事务）；13；`docs/perf/phase-16p-statements.md`；CLAUDE.md；ROADMAP | — |
+
+**测试**
+
+- **单元（core、runtime）**：`HoldLock.timeout` 与"相同上限不设"；`WriteBatch` 的 SQL 渲染（多行、CTE、显式 NULL 的类型、绑定分块的边界、表与列只来自元数据并经 `SqlIdentifiers.require`）；
+  约束名映射（每种约束 → 原来的异常与错误码）；读集（拷贝不可变、失效、范围判断、跨视图不复用）；`queryMany` 的还原（jqwik：每种语义类型、NULL、敏感字段，与直接读取相同）；`QueryCompiler` 恒假条件。
+- **保证仍成立的 IT（真实 PostgreSQL，BlockHound 开）**：
+  1. 借贷不平：`LEDGER_POST` 422（`LedgerIT` 原有）；测试钩子绕过写前校验写入不平的多行分录 → 提交时 `JZ002`（证明延迟触发器对多行插入照样逐行生效）。
+  2. 科目不存在、停用、汇总；维度取值无效（每个维度、每条分录各自报告）；来源不存在——错误码与参数逐项与现在相同（`LedgerEnhancementsIT`、`LedgerMultiCurrencyIT`、`LedgerPropertyIT` 原有用例）。
+  3. 科目层级的竞态：过账与"科目改为汇总"并发（原有用例）照旧不互相越过。
+  4. 只写一次：更新、删除、撤销 422 `WRITE_ONCE`；重复主键插入 409（经数据库约束）。
+  5. 只追加：`AppendOnlyGuardIT` 断言时态表上没有 `UPDATE` / `DELETE`（语句判断改为识别 CTE 中的子语句）。
+  6. 审计内容：同一组写入在开关开与关时的 `sys_audit_record` 逐行相同（除 `record_no` 的绝对值；顺序相同），敏感字段只有 `***`。
+  7. 封存：批量写入后 `INTEGRITY_SEAL` 与 `INTEGRITY_VERIFY` 通过；改动一行后校验照旧发现。
+  8. Outbox：流程失败时没有事件；成功时事件恰好一次投递（`OutboxDelivererIT` 一类原有用例）；16p-2 中事件随缓冲写出、回滚时没有。
+  9. 幂等：重放、并发的重复请求（第一个提交后重放、回滚后执行）、结果行存在；16p-2 中结果行随最后一条写出。
+  10. 唯一性（D6）：时态实体的并发唯一冲突照旧 400 `UNIQUE_VIOLATION`；普通实体的唯一索引冲突映射不变。
+  11. 按已知版本更新：并发修改 409、已删除 404、违规照旧、读集失效。
+  12. 保存点（16p-2）：导入中失败的行回滚其缓冲的行，成功的行照常写入（`ImportIT` 原有用例 + 新增"失败行之前已缓冲的审计不留下"）。
+  13. 等价性（16p-2）：全部场景回放（`ScenarioTest`）在开关开与关时快照逐字段相同。
+- **语句预算（回归）**：`StatementBudgetIT` 用 `SqlStatementLog` 按事务计数，断言**确切的条数**（失败时列出语句，改变须有意识地更新预算）：
+  `LEDGER_POST` 根流程（2 条分录、1 个实体维度、1 个字典维度、来源）、`LEDGER_POST` 子流程、`LEDGER_REVERSE`、`ORDER_SHIP`、`ORDER_PLACE`、一个普通实体按已知版本更新的测试流程、
+  `HoldLock` 有与没有更短上限、带幂等键的根流程；16p-1 与 16p-2 各一组数字（开关关时为 16p-1 的数字）。
+- `HoldLockIT`、`ProcessEngineIT`、`ProcessAdmissionIT`、`JobItemsIT`、`ImportIT`、`ObservabilityIT`、场景回放照常；`./gradlew check`（含 `platformCheck`、ArchUnit、BlockHound、覆盖率）通过；
+  涉及 SQL 生成，完成后 `/code-review` 与 `/security-review`。
+- **示范压测**（不在 `check` 中）：`app` 的 `loadTest` 增加 `LOAD_SHIP=yes`（下单、发货，发货过账），16p 之前、16p-1、16p-2 各测一次 `ORDER_SHIP` 与 `ORDER_PLACE` 的吞吐与 p95，
+  并以语句日志统计每个事务的语句数，报告 `docs/perf/phase-16p-statements.md`。QuizBuks 在 Q10 的应用分支上照 Q10a §8 的方法重测（验收在那里判定）。
+
+**风险**
+
+- **写入路径的改动面大**（T6、T9）：所有时态与普通实体的写入都经过它。缓解：分两步、开关、等价性测试、语句预算、场景快照。
+- **错误出现的位置变化**：批量或缓冲写出时，冲突在写出那条语句上出现；错误码与响应不变，日志的"失败步骤"可能是写出的那一步（日志另写行来自哪一步）。
+- **读集的正确性**（T4、T7）依赖"普通表只经平台写入、每次写入版本加一"：有别的写入途径（运维脚本在事务中途写同一行）时，CAS 照样拒绝不一致的更新（409），不会写错；引用复用的保证同 T4。
+- **`queryMany` 的类型还原**：JSON 中的数字与时间；以逐种语义类型的属性测试覆盖。
+- **准备语句缓存**：多行 `VALUES` 的语句文本随行数变化；行数以 `LedgerPosting.MAX_LINES`、`maxWriteBatchSize` 为界，分块后语句种类有限。
+- **应用的测试**：断言 SQL 文本的应用测试（使用 `SqlStatementLog` 一类）可能要改；平台自己的已在本阶段改。
+- **模型偏乐观**：大语句的执行时间、CPU；以实测为准。
+
+**验收标准**
+
+- [x] 16p-1：`LEDGER_POST` 子流程（2 条分录、2 个实体维度、来源）≤ 5 条语句，根流程（同上，含设超时与 `COMMIT`）≤ 6 条；`ORDER_SHIP` ≤ 16 条；`HoldLock` 1 条；普通实体按已知版本更新 1 条（`StatementBudgetIT`）。
+- [ ] 16p-2：同上分别 ≤ 2、≤ 5、≤ 12；开关关时回到 16p-1 的数字（实测 2、5、**13**；关时 5、6、16）。`ORDER_SHIP` 未达到：评审 M2 要求有时限的读取不携带缓冲，读客户之前过账的写入单独一条（需求方决定是否接受）。
+- [x] （16p-1 部分：1–11；16p-2：12、13 与开关关时的同一组）"测试"中的 1–13 全部通过：借贷平衡、科目与维度与来源的校验、层级竞态、只写一次、只追加、审计内容逐行相同、封存与校验、Outbox、幂等、唯一性、已知版本更新、保存点、场景等价。
+- [x] 错误码、接口、OpenAPI 不变；只有迁移 `V40`；`./gradlew check` 通过（16p-1）。
+- [x] （16p-1 前后）示范压测报告 `docs/perf/phase-16p-statements.md`：`ORDER_SHIP` 每个事务的语句数与吞吐的前后对照。
+- [x] 文档（D46、06、04、03、11、21、13、CLAUDE.md、ROADMAP）已更新（16p-1）。
+
+**预估**
+
+| 部分 | 天 |
+|---|---|
+| 16p-1：语句预算的测试工具（按事务计数）与基线 | 0.5 |
+| T1 `HoldLock`（含迁移）、T2 操作记录、T8 恒假条件 | 0.75 |
+| T3 时态插入不先读（含约束映射） | 0.5 |
+| T4 读集与写集、引用检查的复用与合并 | 1 |
+| T5 `queryMany`、合并的账本校验读取、`QueryEntities.all` | 1 |
+| T6 一次提交的写入合成一条（行产出、渲染、分块、映射、触发器检查） | 1.5–2 |
+| T7 按已知版本更新 | 0.75 |
+| 保证的 IT、示范压测、文档 | 0.5–1 |
+| **16p-1 合计** | **6.5–7.5** |
+| 16p-2：T9 缓冲、写出规则、保存点、`DatabaseClient` 使用者与 ArchUnit、按已知版本更新的延迟核对 | 2–2.5 |
+| 等价性测试（场景开关对照）、保存点 IT、语句预算、压测、文档 | 1.5–2 |
+| **16p-2 合计** | **3.5–4.5** |
+| **合计** | **10–12** |
+
+两个 PR：16p-1（`1.2/phase-16p1-statement-cost`）与 16p-2（`1.2/phase-16p2-write-buffer`）；16p-1 合入后先由 QuizBuks 重测（P-2、P-10）。
+
+**不在本阶段**：QuizBuks 自己的改动（锁内的三次重读用 `QueryEntities.all` 合成一条、锁拆分、R4）；时态更新不读全部版本（P-4）；跨事务的缓存（P-3）；职责分离规则的缓存与幂等重放查询的时限（16o 的 A-12）。
+
+**待确认**
+
+| 编号 | 问题 | 缺省（建议） |
+|---|---|---|
+| P-1 | 新增决策 D46（补充 D4、D6、D11、D14、D27，不取代任何决策；草稿见下）？ | **新增**：写入的时机与语句形态是今后所有写入路径都要遵守的约定（读之前写出、哪些表不缓冲、预算测试），应成文 |
+| P-2 | 分两步、中间实测？ | **是**：16p-1 风险局部、可单独回退，预估已到约 40 次 / 秒（Q10a 的 R2 + 通用开销）；16p-2 横切存储层，视 16p-1 的实测与 QuizBuks 的目标再做 |
+| P-3 | 跨事务缓存科目与维度取值？ | **不做**：可变、多实例失效要额外的机制或语句；合并后锁内只剩 1 条读取 |
+| P-4 | 时态更新也不先读？ | **本阶段不做**：版本号与变基需要全部版本；以后可改为"当前版本 + 最大版本号"一条读取（时间线随版本数增长，大实例上也更快），另写计划 |
+| P-5 | 多行 `VALUES` 还是 `unnest`？ | **多行 `VALUES`**，绑定超过 30 000 个分块；`unnest` 不能表达每行一个数组的列 |
+| P-6 | `HoldLock` 的短上限用 plpgsql 函数（迁移）还是嵌套子查询？ | **函数**：执行顺序由 plpgsql 保证、可单独测试；嵌套子查询依赖规划器不改写易变函数的顺序 |
+| P-7 | 缓冲写出时出错，错误归属于哪一步？ | 错误码与响应不变；日志写明行来自哪个步骤；不为此逐条执行 |
+| P-8 | 应急开关的缺省？ | `jabiz.storage.write-batching.enabled=true`；`false` 即逐条执行（16p-1 的局部合并同样受它控制） |
+| P-9 | 语句预算断言确切值还是上限？ | **确切值**：减少与增加都要有意识地改预算，失败信息列出语句 |
+| P-10 | QuizBuks 的锁拆分何时再定？ | **16p-1 合入并重测后**；16p-2 的模型（约 50 次 / 秒）若被实测证实，锁拆分可不做或推后 |
+| P-11 | 读集是否覆盖 `LoadParams` 与模板（`RunTemplate`）的结果？ | **不覆盖**：只登记经数据视图读到的完整实例；模板的列是投影，不是实例的完整状态 |
+| P-12 | `QueryEntities.all` 是否本阶段开放给应用？ | **是**（实现 T5 时一起，成本低）；QuizBuks 的锁内重读另行采用 |
+
+**D46 草稿**（确认后写入 `docs/design/09-decisions.md`）
+
+> ## D46 流程事务内的写入合并与按已知版本更新
+>
+> **背景**：Q10a 测得热门锁内每条语句约 0.78 ms，其中约 0.70 ms 是往返；`LEDGER_POST` 一次 27 条、`HoldLock` 4 条、普通实体的每次更新 3 条，而数据库执行只占锁内时间的约 15 %。
+> 写入的行本身都是必要的（数据、操作记录、审计、事件、幂等结果），多余的是逐行一个往返、写前的重复检查与重读。本条补充 D4、D6、D11、D14、D27，不取代任何决策。
+>
+> **决策**
+> 1. **读之前写出**：平台在一个事务中登记的插入行（时态版本、`entity_registry`、`op_process_item`、审计、事件、子流程的操作记录、幂等结果）与按已知版本的更新可以缓冲，
+>    以多行插入与数据修改的 CTE 合成一条语句写出；任何读或写缓冲中的表的语句之前、保存点的边界、提交之前必须写出，所以事务中的每一次读取看到的都是逐条执行时会看到的数据。
+>    冲突按约束名映射回原来的错误码。根流程的操作记录、事件消费标记与编号不缓冲（它们的唯一约束要尽早等待）。应急开关 `jabiz.storage.write-batching.enabled`。
+> 2. **时态插入不先查是否已有**：由 `entity_registry` 的主键与只写一次实体的唯一索引保证，冲突为同样的 409。
+> 3. **引用检查复用本事务的读写**：目标是本事务插入的，或本事务经目标的默认数据视图在同一范围与时间切片读到的，不再查；其余合成一条。
+> 4. **普通实体按已知版本更新**：本事务中经平台读到完整状态的实例，以该状态为当前、以 `version` 的 CAS 更新兜底，审计与事件只在更新成功时写入；失败时再读以区分 404 与 409。时态实体照旧读全部版本。
+> 5. **锁在读之前**：`HoldLock` 与科目锁照旧是单独、在相应读取之前的语句（同一语句的快照早于等锁），可以带上缓冲的写入，但不与读取合并。
+> 6. **不跨事务缓存可变的参考数据**（科目、维度取值的实例）。
+> 7. **语句预算**：平台的标准写入路径（账本过账与冲正、示范的发货与下单、按已知版本更新、`HoldLock`、带幂等键的根流程）有确切的语句数测试，改变须同时改预算。
+>
+> **理由**：热门锁的容量由锁内的往返次数决定；同样的行以更少的语句写入、去掉数据库约束已保证的重复检查与本事务已知的重读，吞吐约翻倍而每一项保证不变。
+> "读之前写出"使缓冲对一切读取不可见，正确性不依赖于知道哪些读取需要哪些行。
+>
+> **放弃的方案**：①跨事务缓存科目与维度取值（多实例失效需要额外的机制，且只省一条读取）；②R2DBC 管线（错误的顺序与驱动的行为不受平台控制）；
+> ③把锁并进读取的语句（快照早于等锁，削弱 D24 的层级保证与 D6 的"取锁之后的新语句"）；④时态更新只按读到的版本加一（追溯更正使当前版本不一定是最大版本）；
+> ⑤由数据库触发器写审计（D27 已否定）。
+
+### 16q Q10b 安全审查的平台修正（2.5–3.5 天）
+
+来源：QuizBuks Q10b 独立安全审查（中危 M4、文件名的跟进、依赖升级）；计划见 `1.2/quizbuks-10b-security` 的 `docs/quizbuks/plans/Q10b-security-fixes.md` §1，
+2026-10-17 确认（S-1、S-2 全按建议）。分支 `1.2/phase-16q-security`，从 `1.2/platform`（`7ab5826`，16p-1 已合入）拉出。决策 **D47**。
+
+**16q 状态**：✅ 已实施（PR 待建）。
+
+| # | 内容 | 实施 |
+|---|---|---|
+| P1 | Spring Boot 4.0.1 → 4.0.8 | `build-logic` 的插件版本（唯一固定处）；随 BOM：reactor-netty 1.3.7（CVE-2026-47874）、netty 4.2.17、Spring Framework 7.0.9、Jackson 3.1.5、logback 1.5.38、PgJDBC 42.7.13、r2dbc-postgresql 1.1.2。springdoc 仍为 3.0.1。行为与快照的差异见下 |
+| P2 | `FilePolicy.privateMetadata()` | 14 §5.1：非上传者且不持有 `file.read` 时 `originalName`、`uploadedBy` 为 `null`，`uploadedTime` 截到日，下载名为中性名；公开文件一律中性名（`FileContent.neutralName` 共用）；`FilePolicyExport` 带上 `privateMetadata`，前端 `FileFieldMeta` 加同名可选字段 |
+| P3 | 登录类接口限流 | 10 §4.1：`SignInRateLimits`，登录、OIDC 回调、二次验证（登录第二步与 step-up）、刷新四类各自的桶：地址 + 名字（登录与二次验证，每分钟 20、突发 10）、地址（IPv6 按 /64，300、突发 100）、IPv6 /48（1 000、突发 300）、实例（每秒 200）；429 `RATE_LIMITED` + `Retry-After`；按账号的锁定不变 |
+| P4 | 口令哈希的并发上限 | 10 §4.2：`PasswordHashingLimit`，含口令步骤的根流程在事务前排队（复用 D45 的 `AdmissionGate`，不占连接、不占线程），计算另经同样大小的信号量；超过 2 秒 503 `AUTH_BUSY` + `Retry-After`（三种语言） |
+
+**验收**
+- [x] `./gradlew check` 全部通过（含 `:app:platformCheck`、场景快照、覆盖率门禁）；前端 `pnpm lint`、`typecheck`、`test`、`check:api`；端到端 `pnpm e2e`。
+- [x] `SignInRateLimitIT`：同一地址的同一名字超出突发即 429（对的口令同样拒绝、大小写不算另一个名字、不写登录记录）、同一地址的其他人照常、一个地址试许多名字到地址的上限、不同地址独立、IPv6 按 /64、可信代理之后按真实地址、四类请求各自的桶、按账号的锁定不变。
+- [x] `PasswordHashingLimitTest`：并发不超过上限、等待超时 503 `AUTH_BUSY`、含口令步骤的流程等到许可才开始事务（不订阅即不借连接）、失败与取消都归还许可；`PasswordHashingLimitIT`：许可全被占用时登录 503、不写记录、不开流程，空出后照常登录。
+- [x] `FilePrivateMetadataIT`：上传者、`file.read` 持有者、其他读者三种视角，原件与变体的下载名，未声明的策略照旧，公开文件的中性名。
+- [x] D47、10 §4.1–§4.2、14 §5.1、13、CLAUDE.md（文件一条）、ROADMAP 已更新。
+
+**升级（P1）带来的差异**：`./gradlew check`、场景回放与 OpenAPI 快照（`OpenApiSnapshotIT`）、公开模板目录快照在升级后不需要更新，没有行为差异。
+
+**端到端测试的配置**：e2e 的共用管理员从本机登录数十次。修订后的缺省（地址 + 名字突发 10）下仍有 1 个用例在登录时收到 429；CI 的 `e2e` 作业与 CLAUDE.md §6 因此只放宽这一个桶（`JABIZ_SECURITY_SIGN_IN_RATE_LIMIT_PER_USER_ADDRESS=6000`、`JABIZ_SECURITY_SIGN_IN_RATE_LIMIT_USER_BURST=1000`），地址的桶照缺省，44 个用例全部通过。
+
+**独立评审之后的修订**（2026-10-17，M1–M3、L1–L5，见 D47 实现说明⑤）：哈希许可在运行真正结束时才归还；限流改为地址 + 名字与宽松的地址桶，另有 IPv6 /48 与实例上限，表满时新键无突发；只配置 `server.forward-headers-strategy` 即启动失败（`dev` 下警告）；经 `CallProcess` 的口令流程同样在事务前排队；PDF / Office 内部元数据不在 `privateMetadata()` 之列。
+
+**未做（登记为平台缺口）**：`sys_generated_file` / `sys_document_run` 的保留期（见阶段 16 的待办）。
+
+### 16r 受保护授权的四眼、会计年度的时区、随机文件编号（3–4 天）
+
+来源：16q 之后的安全审查跟进（授权本身没有四眼、首个管理员的凭据在部署配置中、保留期按 UTC 划分会计年度、D47 记下的文件编号局限）。2026-10-17 产品负责人确认范围。
+分支 `1.2/phase-16r-controls`，从 `1.2/phase-16q-security`（`4618c31`）拉出，#171 合入 `1.2/platform` 后并入。决策 **D48**。
+
+**16r 状态**：✅ 已实施（PR 待建）。
+
+| # | 内容 | 实施 |
+|---|---|---|
+| R1 | 受保护授权的四眼 | 10 §16：受保护的权限（缺省 `*`、`security.user-role.write`、`security.role.write`、`approval.decide`、`control.publish`、`ledger.post`、`ledger.reverse`、`platform.param.write`）；分配角色、角色增加权限、对持有人重设密码 / 二次验证 / 关联外部账号经 `SEC_USER_ROLE_ASSIGN`、`SEC_ROLE_PERMISSION_ADD`、`SEC_USER_IDENTITY_LINK`、`SEC_USER_SET_PASSWORD`、`SEC_MFA_RESET` 登记为待审批（`SecProtectedChange`，对象 `jabiz.security.protected-change`，层级由平台固定），批准后由 `SEC_PROTECTED_CHANGE_APPLY` 带许可写入；申请人与所针对的用户不能批准，审批要二次验证；其他途径在 `VersionAppender` 中 422 |
+| R2 | 建立期与首个管理员 | 首个管理员之外有两位 `*` 管理员之前当即生效，之后永久需要审批（`sec_protected_grants_armed`）；有另一位管理员后首个管理员 403 `BOOTSTRAP_ADMIN_RETIRED`；`jabiz.security.protected-grants.enabled`（缺省开）、`.always` |
+| R3 | 会计年度的时区 | 21 §3.1：`jabiz.fiscal-year-zone`（缺省 UTC），保留期的日期、今天与报告边界按它；其他使用处核对过（账本、报表、单据号不涉及会计年度） |
+| R4 | 随机文件编号 | 14 §5.1：`privateMetadata()` 的文件为 UUIDv4，存储键 `r/<前两位>/<fileId>/…`，清扫按文件系统时间判断这类无行对象的年龄 |
+| R5 | 前端 | 流程表单页与行操作对 `approval: PENDING` 的输出提示"已提交审批"；审批在已有的待办页进行 |
+
+**验收**
+- [x] `./gradlew check` 全部通过（含 `:app:platformCheck`、场景快照、覆盖率门禁）；前端 `pnpm lint`、`typecheck`、`test`、`check:api`；端到端 `pnpm e2e`。
+- [x] `ProtectedGrantIT`、`ProtectedGrantSetupIT`、`ProtectedGrantsOffIT`（见 10 §16.5）；core `ProtectedPermissionsTest`。
+- [x] `RetentionZoneTest`（东京 1 月 1 日 00:00–08:59 的边界、今天、无效时区）、`FiscalYearZoneIT`（删除拦截、到期报告、今天）。
+- [x] `FileKeysTest`（随机编号的键）、`FilePrivateMetadataIT`（这类文件为 UUIDv4，其他为 UUIDv7）、`FileSweepIT`（随机编号的孤儿与无行对象）。
+- [x] D48、10 §16、18 §3.3–§3.4、21 §3.1、14 §5.1、CLAUDE.md、ROADMAP 已更新。
+
+**兼容（线内）**：现有应用、示范流程、e2e 与演示数据脚本不需要改动：它们只有首个管理员（建立期）或不授予受保护的权限。`SEC_USER_SET_PASSWORD` 与 `SEC_MFA_RESET` 的输出增加字段（`status`、`changeId`、`approval`、`approvalRequestId`）。
+已有两位以上 `*` 管理员的部署升级后，下一次写安全实体即结束建立期：之后受保护的授权须审批，首个管理员退出受保护的操作。
+应用流程若以 `ChangeSet` 授予受保护的权限（例如注册角色含这类权限），建立期结束后会被拒绝。
+
+**独立安全评审之后的修订**（2026-10-18，H1、H2、M1–M3、L1、L2，见 D48 实现说明⑤）：批准绑定给出的受保护权限与所针对的用户，生效时增长即失败，待审批的变更视同已生效；
+审批人须持有给出的全部受保护权限（凭据类改由管理员审批）；`always=true` 的首次启动；判断授权先取职责分离的锁，职责分离也检查撤销与取消预定；
+获得者的凭据须是本人设置的，授予生效时结束其会话；管理员按现在或之后计，首个管理员永久退役；审批人取自判断记录，二次验证重置绑定其编号，关闭时留操作记录，注册角色持有受保护权限时警告。
+
+**评审复核之后的修订**（2026-10-18，见 D48 实现说明⑥）：凭据按所有权链判断（管理员以用户身份"本人"改出的密码不算本人的，邮件证明、本人注册才算），事实给出凭据的全部历史；
+以恢复码登录不使二次验证变成别人的；生效只认本变更自己的审批请求，审批人在生效时还须持有 `approval.decide` 与层级的权限；`jabiz.*` 事件只由平台的步骤发出；
+之后请求的待审批变更不再使之前的变更 `CHANGE_GREW`；`SEC_BOOTSTRAP_ADMIN` 再建的管理员同样是首个管理员，不能再建时记错误日志。
+
+**评审复核三之后的修订**（2026-10-18，见 D48 实现说明⑦）：持有人的邮箱改为受保护的变更并通知旧地址，别人改过的地址在账号不干净时不能申请验证；
+事实给出当前地址的来历与可信域标记，历史总是保留建立账号的一行；二次验证按最近的新密钥判断，版本与操作顺序不一致时从严；
+覆盖只认仍然有效、期限不窄的批准；驳回按请求记录判断。
+
+**未做**：申请人撤回请求；按细分权限（而不是 `*`）判断管理员（这类部署设 `always=true`）。
+
+### 16s 收件偏好按登录入口、模板显示名与邮件语言（1–1.5 天）
+
+来源：QuizBuks Q7 计划（`1.2/quizbuks-7-plan` 的 `docs/quizbuks/plans/Q7-messages-legal.md`）平台缺口 P1 与 Q7-13（选 A），2026-10-18 确认。
+分支 `1.2/phase-16s-mail-preferences`，从 `1.2/platform`（`1d92bbc`，16q 已合入）拉出。决策 **D49**（D48 由进行中的 16r 使用）。没有迁移。
+
+**16s 状态**：✅ 已实施（PR 待建）。
+
+| # | 内容 | 实施 |
+|---|---|---|
+| P1 | 模板声明适用的入口 | `MailTemplate…entries("app", …)`，缺省全部入口；`GET /api/auth/mail/preferences` 只列令牌入口的 NOTIFICATION 模板；POST 对其他入口的模板与未知名称同样 422 `INVALID_VALUE`；启动检查 `MAIL`：入口须可用 |
+| P2 | 显示名 | 消息 `mail.<名>.name`（三语）；偏好每项新增 `displayName`（请求语言 → 缺省语言 → 模板名）；NOTIFICATION 缺显示名时启动检查告警 |
+| P3 | 邮件语言 | 新增 `GET /api/auth/account/locale`（`locale`、`effective`、`languages`）；`@jabiz/client` 的 `getMailPreferences` / `setMailPreference` / `getMailLanguage` / `setMailLanguage` / `mailLanguageOffer`；切换界面语言只**询问**（`@jabiz/ui` 的 `offerMailLanguage`，带按钮的提示，接受才修改），通用后台顶栏已调用 |
+| P4 | 积木 | `@jabiz/ui` 的 `MailPreferences`（每个通知一个开关、邮件语言选择、即时保存，主题 token，亮暗两种外观过 axe）；通用后台安全设置页的"邮件"一节，示范门户账户页；`notify` 增加可选的 `action` |
+| P5 | 文档与接口 | D49、18 §5.6、12 §6 / §10 / §12、CLAUDE.md（待办与通知一条）；OpenAPI 快照与 `pnpm gen:api` |
+
+**验收**
+- [x] `./gradlew check` 全部通过（含 `:app:platformCheck`、场景快照、覆盖率门禁）；前端 `pnpm lint`、`typecheck`、`test`、`check:api`；示范门户 `app:check`、`lint`、`typecheck`、`test`；端到端 `pnpm e2e`。
+- [x] `MailPreferencesIT`：后台入口只看到全部入口的模板、门户看到自己的与全部入口的；显示名按请求语言，未知语言取缺省；其他入口的模板与未知名称、TRANSACTIONAL 同样拒绝且不写记录；请求体中的 `userId` 不被读取，只改本人的；退订链接不看入口；读写本人的邮件语言，空为缺省，非平台语言 400，非用户 403、匿名 401。`MailIT` 的退订流程不变（偏好多一个字段）。
+- [x] `MailChecksTest`：缺显示名的告警（只对 NOTIFICATION）、不可用的入口报错；`MailTemplateTest`：入口的声明与校验、`appliesTo`、原四参构造。
+- [x] 前端：`mail.test`（client 的五个函数与询问的判断）、`MailPreferences.test`（开关与保存、失败保持原值、语言选择、无通知、换界面语言重读、axe；`offerMailLanguage` 接受才修改）、`AccountSecurityPage.test`（"邮件"一节）、`AppLayout.test`（切换语言后询问）、门户 `App.test`。
+
+**兼容**（线 1.2 内）：接口只新增字段（`TemplatePreference.displayName`）与 `GET /api/auth/account/locale`；未声明入口的模板照旧对所有入口列出；`MailTemplate` 保留原四参构造；`TemplatePreference` 保留原两参构造。
+唯一的行为变化：示范的 `commerce.order-shipped` 只在门户的偏好中列出。
+
+**独立评审之后的修订**（2026-10-18）：
+1. 其他入口的模板不再在控制器中预先拒绝，改由流程 `SEC_MAIL_PREFERENCE_SET` 以请求的入口判断，与未知名称同一路径（`MailPreferencesIT` 以流程的拒绝计数断言）。
+2. 询问被接受后，打开着的 `MailPreferences` 立即显示新的语言（`@jabiz/client` 的 `onMailLanguageChange`）；e2e 不再重新加载页面。
+3. 用户关闭过的其他入口的模板列在"您关闭的其他邮件"中（`otherEntry`），可重新开启；D49 与 18 §5.6 说明了原先退订会"看不见"的问题。
+4. 询问一直显示到回答（"用于邮件" / "暂不"），并说明以后在哪里修改。
+5. 邮件语言可选"默认"（`locale: null`，接口新增 `defaultLocale`）；选择框总有一项选中（不在界面语言中的选择显示为默认）；读取失败时有"重试"。
+6. `.entries(...)` 写在 TRANSACTIONAL 模板上时启动检查告警；D49 记下 record 组件数的变化。
+7. `MailIT`：已在门户关闭的门户模板不再发送（`SKIPPED` / `UNSUBSCRIBED`，收件箱中没有）。
+
+**未做**：退订页（`MailUnsubscribePage`）仍只在通用后台（Q7 计划 P2，不做）；`AuthFrame` 的语言切换（登录前的页面）不询问邮件语言（无会话）。
+
+### 16t 外部作业的文件与输入上限（3–4 天）
+
+来源：QuizBuks Q8 计划（`1.2/quizbuks-7-plan` 的 `docs/quizbuks/plans/Q8-ai.md`）平台缺口 P1–P3（P4 只写明），A-13 选 A，2026-10-18 确认。
+分支 `1.2/phase-16t-external-job-files`，从 `1.2/platform`（`bc029b6`，16r、16s 已合入）拉出。决策 **D50**。迁移 `V42__external_job_files.sql`。
+
+**16t 状态**：✅ 已实施（PR 待建）。
+
+| # | 内容 | 实施 |
+|---|---|---|
+| P1 | 按类型的输入上限 | `ExternalJobType…maxInputSize(字节)`：缺省 64 KiB（不变），1 KiB – 1 MiB（启动检查 `EXTERNAL`）；`EXTERNAL_JOB_INPUT_TOO_LARGE` 的 `max` 为类型的上限 |
+| P2 | 文件输入 | `inputFiles(个数, 大小, 策略…)`、`StartExternalJob…files(ctx -> 编号)`：登记时按请求人的读取权限（`file.read` 或策略的读取权限）、策略与大小检查，不符同一个 422 `EXTERNAL_JOB_INPUT_FILE`（个数、大小 `EXTERNAL_JOB_INPUT_FILE_LIMIT`）；执行器在尝试前把这些文件从 `FileStore` 复制到上传区，处理器经 `ExternalJobContext.files()` 同步读取，尝试结束即删除副本 |
+| P3 | 文件输出 | `outputFiles(策略, 个数, 大小)`、`ExternalJobResult…file(键, 名称, 字节)`：开始须持有输出策略的上传权限；`FileUploadService.storeGenerated` 走上传的流水线（按内容判定、重新编码、策略的上限、随机编号），以请求人运行 `FILE_REGISTER`（带 `jobId`）；`ExternalJobCompletion.files()` / `file(键)`；超限、被拒为永久失败 |
+| P4 | 输入永久保存 | 只写明（D50 第 5 条、21 §3.1、11 §4a） |
+| 记录 | 哪个作业读取、产生了哪个文件 | 只追加的 `sys_external_job_file`（`INPUT` / `OUTPUT`），只读实体 `ExternalJobFile`；输出文件不论尝试结局都记下，未被引用的由 `FILE_SWEEP` 清扫 |
+| 示范 | `commerce.product-image` | `PRODUCT_IMAGE_REQUEST`（`actsOn Product`）把商品照片交给 `demo-ai-images`（与 `demo-ai` 同一地址与密钥、响应上限 16 MiB）的 `POST /v1/images`，回答的图片以请求人的 `commerce.image` 上传登记，`PRODUCT_IMAGE_APPLY` 换上新照片；`tools/demo/ai-stub` 增加 `/v1/images` |
+
+**验收**
+- [x] `./gradlew check` 全部通过（含 `:app:platformCheck`、场景快照、覆盖率门禁）；前端 `pnpm lint`、`typecheck`、`test`、`check:api`（接口不变）；端到端 `pnpm e2e`。
+- [x] `ExternalJobFilesIT`：按类型的输入上限（100 KiB 通过、超过 200 KiB 与缺省 64 KiB 被拒）；可读者能给出文件、无权 / 不存在 / 其他策略同一个拒绝、`file.read` 可以、个数与大小上限；
+  处理器读到的内容与 `sys_file` 的摘要相同，要别的文件即失败，尝试后副本已删、留下的对象不能再读；开始后删除的文件使作业永久失败；
+  输出经流水线（类型、重新编码后无 EXIF/GPS、变体、请求人为上传者与操作人、`input_summary` 带作业号、审计记录、`sys_external_job_file`）；`privateMetadata()` 的策略为 UUIDv4 且对他人隐藏原名；
+  无上传权限 403；SVG、HTML、PDF（不在策略中）、坏图片、超过个数与大小、类型不声明输出时永久失败且什么也没存下；JPEG 与 HTML 的多语种文件只以重新编码的 JPEG 存下；
+  失败前存下的文件 24 小时后被清扫、来历记录仍在；运行中取消不存储；示范的照片作业（服务收到完整照片、商品换上请求人的新照片、回答 SVG 时不换）。
+- [x] core `ExternalJobFilesTest`（声明与边界、旧构造器、结果的文件、完成的 `file(键)`、上下文只给自己的文件）；runtime `ExternalJobChecksTest`（策略存在、输出上限不超过策略）、
+  `ExternalJobExecutorTest`（存储前的拒绝、租约、存储失败带回已存的文件）；`ArchitectureTest.handlersReadFilesOnlyThroughTheirContext`（读存储、自行存储的处理器被规则抓住）。
+- [x] BlockHound（测试始终开启）：复制、存储、重新编码都不在事件循环上；业务代码不见响应式类型（`businessModuleDoesNotUseReactor`、`coreAndBusinessMethodsNeverReturnReactiveTypes`）。
+- [x] D50、11 §4a、14 §1 / §11、06 §2.3、21 §3.1、CLAUDE.md、ROADMAP 已更新。
+
+**兼容**（线 1.2 内）：只新增。已有作业类型的上限与行为不变；`ExternalJobType`、`ExternalJobResult`、`ExternalJobCompletion`、`StartExternalJob.Metadata`、`FileProcesses.RegisterInput`
+新增 record 组件，原构造器保留（D50 第 6 条）。上传接口、OpenAPI 不变。`demo-ai` 不变（图片用另一个服务 `demo-ai-images`）。
+
+**未做**：场景回放的 `completeExternalJob` 不带文件（有文件的作业以集成测试覆盖，没有新场景）；权限只在开始时判断；未被完成流程及时引用的输出文件可能在 `jabiz.files.orphan-after` 之后被清扫（Outbox 长时间失败时）；
+开放中的作业所读的文件不阻止清扫（开始后被删除即作业失败）。
+
+**安全自查**（2026-10-18）：
+1. 借作业读别人的文件：登记时的判断与 `/api/files/{id}/content` 相同（`file.read` 或策略的读取权限，且须属于类型声明的策略），不存在、无权与其他策略同一个回答；处理器只拿到这些文件的副本，没有存储的句柄，尝试后副本删除、对象失效。
+   剩余：以系统身份运行的流程（事件消费者、定时任务）可以给任何属于类型策略的文件——这类流程若把用户提供的编号交给作业，须自己判断（与系统身份写数据相同）。
+2. 经输出夹带不安全的文件：类型按内容判定、SVG / HTML / 脚本永不允许、图片解码后重新编码（JPEG + HTML 的多语种文件只剩重新编码的 JPEG，测试覆盖）、PDF 等照旧以附件 + `sandbox` 提供；处理器给的名称只经清洗作下载名，从不决定类型或路径。
+3. 大小与拒绝服务：输入 JSON ≤ 1 MiB；输入文件每个作业 ≤ 20 个、每个 ≤ 100 MiB（磁盘上的副本，不在内存），输出每次尝试 ≤ 20 个、每个 ≤ 50 MiB 且不超过策略的上限（处理器在内存中持有）；
+   图片照旧受 `maxPixels` 与解码并发上限约束；复制与存储的时限随声明的大小增长；每次尝试的输出合计受 `maxTotalBytes` 与实例的输出预算约束（修订后）；作业数量受 `maxOpenPerRequester`、并发与入口限流约束。最坏情况的输入磁盘约 16 GB（每实例 8 个尝试都用满上限），应用应按实际需要声明小得多的上限（示范为 1 个、10 MB）。
+
+**独立评审之后的修订**（2026-10-18，见 D50 的修订说明）：
+1. M1：每次尝试的输出合计 `maxTotalBytes`（缺省 ≤ 16 MiB，至多 200 MiB，`OUTPUT_FILES_TOO_LARGE`）；每实例的输出预算 `jabiz.external-jobs.files.output-budget`（缺省 256 MB），领取时预留；`GeneratedFile` 不再复制字节。
+2. M2：复制与存储的时限按声明的大小（`work-minimum`、`work-per-mib`）；存储失败在尝试内以同样的字节重试（`store-retries`），之后的新尝试会再次调用提供方（已写明，不做跨尝试暂存）。
+3. L1：`ExternalJobFile` 的文件编号与摘要为遮蔽字段（`file.read`，`reveal`），`privateMetadata()` 的记录用随机编号、时间到日；`requestedBy` 不遮蔽的理由见 D50。
+4. L2：示范图片走 `demo-ai-images`（16 MiB），`demo-ai` 恢复 64 KiB。L3：副本写入前登记，取消也删除；可用空间检查 `INPUT_FILE_NO_SPACE`。
+5. L4：示范只在照片未被他人更换时换上新照片（`task.commerce.product-image.stale`）；本地桩输出 ≤ 2048 像素的 JPEG。L5：规则传递地检查应用自己的类，处理器不是沙箱（D50、14 §11）。
+6. L6 与信息项：见 D50 的修订说明中的测试；`deadline()` 从复制之后算起；副本重算摘要；`StartExternalJob` 保留三参构造。
+
+### 16u 受保护变更的审批权限与细分权限的管理员（1–1.5 天）
+
+来源：QuizBuks Q7a 的工作（产品负责人 2026-10-18 确认修正），另含 QuizBuks 评审中的两项平台小问题。
+分支 `1.2/phase-16u-protected-grant-roles`，从 `1.2/platform`（`bc029b6`，16q、16r、16s 已合入）拉出。决策 **D51**（修改 D48 第 1 条的管理员、审批人与缺省清单及实现说明⑥）。没有迁移；OpenAPI 不变。
+
+**16u 状态**：✅ 已实施（PR 待建）。
+
+| # | 内容 | 实施 |
+|---|---|---|
+| 1 | 谁算管理员 | `jabiz.security.protected-grants.administrator-permissions`（缺省 `security.user-role.write`、`security.role.write`；`*` 总是算）；建立期的计数、首个管理员的退役与审批人的覆盖都用它（`ProtectedGrants.admins`、`ProtectedChangeDecisionCheck`）；格式错误为启动错误、不受保护时警告 |
+| 2 | 专门的审批权限 | `security.protected-change.decide` 代替 `approval.decide` 决定受保护的变更（审批时与生效时 `mayDecide`）；`APPROVAL_DECIDE` 入口接受两者之一（core 新增流程的备选权限 `orPermissions` / `permissionsFor`），取得请求后按对象要求其一（`ApprovalDecisionCheck.decidePermission`），所以它不能决定业务审批、`approval.decide` 也不再能决定受保护的变更；覆盖、申请人与目标的限制、二次验证照旧；它本身加入缺省清单并总是受保护 |
+| 3 | 时间参数的范围 | `FieldValueCoercer` 只接受 `timestamptz` / `date` 能保存的值（模板参数、筛选、实体属性），请求的 `asOf` / `knownAt` 同样（`TimeTravel`）；超出即 400 `INVALID_VALUE`，不再是 500 `22008` |
+| 4 | `Combobox` 加载状态 | 列表带 `aria-busy`，加载中保留已有选项，转圈移到 `role=listbox` 之外（axe `aria-required-children`） |
+| 5 | 文档 | D51、10 §5 / §16、18 §3.4、05 §4、`guide/platform-features.md` |
+
+**验收**
+- [x] `./gradlew check` 全部通过（含 `:app:platformCheck`、场景快照、覆盖率门禁）；前端 `pnpm lint`、`typecheck`、`test`、`check:api`；端到端 `pnpm e2e`；演示数据 `tools/demo/seed.sh`。
+- [x] `ProtectedGrantFineAdminsIT`：细分权限的安全管理员使首个管理员退役、两位之后结束建立期；以 `security.protected-change.decide` 审批另一位申请的授权并生效；申请人、目标、只有 `approval.decide`、
+  没有近期二次验证的都不能；覆盖照旧（审批时按令牌、生效时按库中实际持有）；给出 `security.protected-change.decide`（分配只含它的角色、给有用户的角色加上它）本身要审批。
+- [x] `ProtectedGrantIT`：`approval.decide` 单独不能审批（批准与驳回都 403）；生效前失去新权限时 `APPROVER_NOT_ALLOWED`；其余审批改用新权限。`ApprovalIT`：新权限不能决定业务审批（403）。
+- [x] 单元测试：`ApproverCoverageTest`（可配置的管理员权限、`mayDecide` 不认 `approval.decide`、配置检查）、`ProtectedPermissionsTest`（新权限总是受保护）、`ProcessDefinitionBuilderTest`（备选权限）、
+  `FieldValueCoercerTest`（范围与边界）；`AdvancedQueryExecutorIT` 与 `ValueBindingIT`（超出范围为 400，边界值在真实数据库上可查询）；`combobox.test.tsx`（加载中 `aria-busy`、保留选项、转圈在列表外，亮暗两种外观过 axe）。
+
+**升级说明**（线 1.2 内）：
+- 以 `*` 管理与审批的部署（含示范应用、端到端测试、演示数据与快速开始）不受影响。
+- **用细分权限管理的部署行为改变**：首个管理员之外出现一位持有管理员权限（缺省 `security.user-role.write` / `security.role.write`）的用户，首个管理员即退役；出现两位，建立期即结束（下一次写安全实体或检查受保护变更时记录，永不回退）。
+  此后受保护的变更要由另一位持有 `security.protected-change.decide` 与管理员权限并覆盖所给权限的用户审批。**升级前**先把 `security.protected-change.decide` 加入安全管理员的角色
+  （在 16r 上它还不受保护，直接写入）；否则升级后给出它本身需要审批，可能无人能批（出路：以 `jabiz.security.protected-grants.enabled=false` 启动一次，给好后改回）。
+  若应用以自己的权限码管理安全，配置 `administrator-permissions`。把安全管理与 `approval.decide` 分开的职责分离规则不必修改。
+- 以非 `*` 的 `approval.decide` 审批受保护变更的部署：审批人改持 `security.protected-change.decide`；升级前这样批准而尚未生效的变更生效时为 `APPROVER_NOT_ALLOWED`，重新申请即可。
+- `ProcessDefinition` 增加 record 组件（16 → 17）：经 `ProcessDefinition.define` 声明的应用不受影响，原 16 参构造保留。
+- 时间超出 PostgreSQL 范围的请求由 500 变为 400。
+
+**安全评审之后的修订**（2026-10-18）：
+1. H1：职责分离规则禁止审批人持有的受保护权限不要求覆盖（`*` 除外；审批时与生效时各按当时已发布的规则；事实 `sodExempt`）——QuizBuks 的安全管理员因此能任命内容与财务管理员（`ProtectedGrantSodIT`、`ApproverCoverageTest`）。
+2. M2：写入的 `effectiveTime`（数据视图提交、`SEC_USER_ROLE_ASSIGN`、`SEC_ROLE_PERMISSION_ADD`）与导出的 `asOf` / `knownAt` / `reportsFrom` / `reportsTo` 超出范围为 400（`TimeRangeIT`）。
+3. M3：`APPROVAL_DECIDE` 的职责分离按实际使用的权限（对象的审批权限与层级的权限）在流程中检查，入口不再按启动时的那一组检查（`ProtectedGrantSodIT`：层级权限上的规则拦下决定；`approval.decide` 上的规则不再误拒受保护的变更）。
+4. L4：下限改为 ISO 年 -4712-01-01（-4713 年的值被驱动绑定为 `-infinity`），并有写入后读回的测试。
+5. L5：不受保护的管理员权限为启动错误；不含两项改权限的权限时警告。L6：行操作按对象隐藏不做（记入 D51）；`approval.read` 能读事实（记入 D51）。L7：`Combobox` 常驻提示区、加载中旧选项不能选。
+6. 应用流程声明 `orPermissions` 时启动警告；Javadoc 的条目号。
+
+**QuizBuks 需要的修改**（不在本分支；把本阶段合入 `1.2/quizbuks` 时一起做）：
+- `QbRoles`：`QB_ADMIN_SUPER` 增加 `security.protected-change.decide`（审批任命）与 `approval.read`（读审批的事实与受保护变更的列表；不在 `qb.sod.security-administration` 中）。
+- `QB_SETUP` 的顺序：给角色加这两项权限必须在建立期结束之前（或在 16r 的版本上）完成——已有两位 `QB_ADMIN_SUPER` 之后再加，`security.protected-change.decide` 本身要审批而无人能批；
+  已上线的部署先以旧版本运行一次新的 `QB_SETUP`，再升级平台。
+- IT：合入后 `:quizbuks:test` 575 个中 7 个失败（`BanIT` 2、`BanAdminRolesIT` 1、`TakedownIT` 4），都是测试直接写入 `QB_ADMIN_SUPER` 的分配时得到 422 `PROTECTED_CHANGE_REQUIRES_APPROVAL`：
+  两位超级管理员出现后建立期按 D51 结束。测试支持（`AccountItSupport.userWithRole` / `assignRole`）应在第二位超级管理员之后改用 `SEC_USER_ROLE_ASSIGN` + 另一位超级管理员以 `APPROVAL_DECIDE` 批准，
+  或这些测试类以 `jabiz.security.protected-grants.enabled=false` 运行（它们不是在测四眼）；任命内容与财务管理员的批准由职责分离的豁免支持（`ProtectedGrantSodIT` 按 QuizBuks 的规则复现）。
+
+### 16v 外部作业的结局与暂停、按入口的退订页、无障碍辅助函数、存档的保留（4–5.5 天，分 16v-1 / 16v-2 两个 PR）
+
+来源：QuizBuks 的 AI 出题（Q8）与上线检查提出的平台缺口，16v 计划（产品负责人 2026-10-19 确认）。决策 **D52**（第 1–4 条；第 6–8 项是实现说明）。
+没有迁移；OpenAPI 不变。
+
+**确认的问题与回答**（V-1 至 V-10，全部已确认）：
+
+| # | 问题 | 回答 |
+|---|---|---|
+| V-1 | 是否做流式结果推送（第 2 项） | **暂不做**。记为"未做；QuizBuks 20 题试运行中超过约 5% 的 AI 尝试超时时再考虑" |
+| V-2 | 类型暂停时排队的作业怎样 | 等待（不用掉尝试、不失败） |
+| V-3 | 暂停时 `StartExternalJob` 是否照常登记 | 照常登记 |
+| V-4 | 参数缺失或不是布尔值 | 按暂停处理 |
+| V-5 | 取消步骤的授权 | 流程自己的权限，加上步骤声明的作业类型（其他类型与不存在同一个 404）；**独立评审后细化**（M1）：缺省只取消请求人（流程的操作人）自己的作业，别人的同样 404；`.requestedBy(…)` 指明所有人，`anyRequester()` 必须显式 |
+| V-6 | 退订页的形式 | `@jabiz/ui` 的积木，配置 `jabiz.mail.unsubscribe-paths.<入口>` |
+| V-7 | 暗色占位文字对比度的修法 | 调亮 token，并调浅控件背景 |
+| V-8 | 是否做存档的保留（第 8 项） | 做；`audit.read` 可读，不含内容、文件名与标题 |
+| V-9 | 分几个 PR | 两个（16v-1、16v-2） |
+| V-10 | 决策 | 一条新决策 D52，含第 1、3、4、5 项（不含流式）；第 6–8 项为实现说明 |
+
+#### 16v-1 外部作业的取消结局、按入口的退订页、对比度、axe 辅助函数、存档的保留（3–4 天）
+
+分支 `1.2/phase-16v1-job-outcomes`，从 `1.2/platform`（`651a44e`，16u 已合入）拉出。
+
+**16v-1 状态**：✅ 已实施（PR 待建）。
+
+| # | 内容 | 实施 |
+|---|---|---|
+| 1 | D38 的剩余风险写明 | D52 第 1 条、D38 的"剩余风险"、11 §4a、06 §2.3：不流式的请求最长 2 分钟、慢回答被放弃而可能照样计费；处理器看不到业务开关（16v-2 的 `enabledBy`）；提供方不按幂等键去重时可能重复计费（`recordUsage`、按估计计费、提供方的支出上限） |
+| 4 | 取消的结局与从流程中取消 | core `ExternalJobType…onCancelled(流程)`（`internal()`）、`ExternalJobCancellation`（含全部尝试的用量、取消人与时间、是否有尝试运行过）；取消的作业结束时 `EXTERNAL_JOB_COMPLETE` 以子流程调用它一次，接口的取消也一样；不声明即照旧不调用。平台步骤 `CancelExternalJob.of(类型, ctx -> 作业号)[.ifOpen()]`：流程自己的权限，缺省只取消该类型、由操作人开始的作业（其他类型、别人的与不存在同一个 404；`.requestedBy(…)` 指明所有人，`.anyRequester()` 须显式，评审 M1），已结束 422 `EXTERNAL_JOB_FINISHED`（`.ifOpen()` 不报错），取消人为流程的操作人，与流程同一事务。原 `runtime.external.CancelExternalJob` 改名为包内的 `CancelRequestedJob`，两者共用 `ExternalJobRecorder.cancel`。启动检查 `EXTERNAL` 检查 `onCancelled` |
+| 5 | 按入口的退订页 | `@jabiz/ui` 的积木 `MailUnsubscribe`（`api`、主题 token、三语，只 POST 一次，`working` / `done` / `invalid` / `failed`），通用后台的 `MailUnsubscribePage` 只是包装；`jabiz.mail.unsubscribe-paths.<入口>`（相对 `app-path`）：声明了 `.entries(...)` 的模板链接到其中第一个配置了路径的入口的页，其他照旧用 `jabiz.mail.unsubscribe-path`；令牌与接口不变。启动检查 `MAIL`（错误）：相对路径、入口可用、位于某个 SPA 之下。示范门户在 `/portal/mail/unsubscribe` 挂载它，`commerce.order-shipped` 的链接指向门户 |
+| 6 | 暗色占位文字的对比度 | 暗色 `--muted-foreground` `#a1a1aa` → `#a8a8b0`；输入框、文本框、选择框（与标签输入）的暗色背景 `dark:bg-input/30` → `/20`，选择框悬停 `/50` → `/30`；`theme.test.ts` 按组件源码中的透明度计算混合后的背景（background、card、popover），静止与悬停都 ≥ 4.5:1，原来的值不通过（12 §11） |
+| 7 | axe 辅助函数的导出 | `@jabiz/ui/testing`（Vitest 的 `expectAccessible(root?)`，亮暗两种外观）与 `@jabiz/ui/testing/playwright`（`expectAccessible(page, 名称, { expect })`、`accessibilityViolations(page)`、`animationsSettled(page)`、`setAppearance(page, 外观)`（修订后））；`vitest`、`vitest-axe`、`@playwright/test`、`@axe-core/playwright` 为可选 peer，`app:check` 在 SPA 有它们时要求平台的版本；平台的测试改用这两个出口（12 §11 / §12、`guide/app-spa.md`） |
+| 8 | 存档的保留 | 只读平台实体 `GeneratedFile`（`sys_generated_file`，自 `createdTime`）与 `DocumentRun`（`sys_document_run`，自 `issuedTime`）：只有编号、类型或版式、大小、摘要、对象、创建人或签发人、时间与 `processSeqId`；数据视图只读、需要 `audit.read`。应用可声明 `RetentionPolicy.of("GeneratedFile" | "DocumentRun")`，进入到期报告，可按编号或对象放置法律保全（21 §3.1、14 §10、22 §4.2） |
+| 文档 | | D52、D38 的剩余风险、11 §4a、06 §2.3、18 §5.6、12 §11 / §12、21 §3.1、14 §10、22 §4.2、`guide/app-spa.md`、CLAUDE.md |
+
+**验收**
+- [x] `./gradlew check` 全部通过（含 `:app:platformCheck`、场景快照、覆盖率门禁）；前端 `pnpm lint`、`typecheck`、`test`、`check:api`（接口不变）；示范门户 `app:check`、`lint`、`typecheck`、`test`；
+  `JABIZ_ADMIN_EXTENSION=../backend/app/admin-extension pnpm ext:check`；端到端 `pnpm e2e`。
+  （2026-10-19，评审修订后：core 865、ext-geo 5、runtime 520、app 1204 个测试；前端 Vitest 754 个；门户 10 个；扩展 7 个；e2e 46 个，全部通过。）
+- [x] `ExternalJobCancelIT`：排队中的作业经流程取消即不执行、取消流程只运行一次（系统身份、取消人、没有尝试与用量）；执行中的作业经流程取消，尝试结束后取消流程得到它记下的全部用量；
+  操作员与请求人经接口取消同样调用取消流程并带上取消人；没有 `onCancelled` 的类型照旧不调用；步骤对其他类型的作业与不存在的作业回答相同的 404（`.ifOpen()` 也一样）；
+  已结束的作业 422、`.ifOpen()` 为不报错且不再记录；流程回滚后作业仍开放并照常完成；取消流程不能经 `/api/processes` 调用（`*` 也 403 `PROCESS_INTERNAL`）。`ExternalJobIT` 的取消测试不变。
+- [x] 单元测试：core `ExternalJobTypeTest`（`onCancelled` 与原构造器）、`ExternalJobCancellationTest`；runtime `ExternalJobChecksTest`（取消流程须存在、`internal()`、输入类型）、`CancelExternalJobTest`
+  （只认声明的类型、操作人与时间、`ifOpen`、未声明的类型）。
+- [x] 邮件：`MailIT`（只声明门户的模板链接到门户的页、全部入口的模板仍用全局路径、旧链接照常退订）；`MailChecksTest`（不在 SPA 之下、未知入口、非相对路径都是错误；相对路径的判断）。
+- [x] 前端：`MailUnsubscribe.test`（四种状态、只 POST 一次、读地址栏、亮暗两种外观过 axe）、后台 `MailUnsubscribePage.test`（不变，仍通过）、门户 `App.test`（退订页无需登录、只 POST 一次）；
+  `theme.test.ts`（混合背景的对比度、原来的值不通过、各组件的类名）；`testing.test.tsx`（违规即失败并说出规则、检查两种外观、失败后不留暗色、可限定根元素）；`app-check.test.ts`（测试工具的版本）；
+  `a11y.spec.ts` 改用 `@jabiz/ui/testing/playwright` 并加上门户的退订页。
+- [x] `RetentionIT`：两种存档可声明保留期并进入到期报告；按对象与按编号的法律保全计为保全；数据视图只读、需要 `audit.read`、不含内容、文件名与标题。`RetentionChecksTest`：两种实体从时间字段起算可通过。
+
+**兼容**（线 1.2 内）：只新增。`ExternalJobType` 增加 record 组件 `onCancelled`（17 → 18），原 14 参与 17 参构造保留；`MailTemplates`、`MailChecks` 原构造保留。
+没有 `onCancelled` 的类型、没有配置 `unsubscribe-paths` 的部署行为不变；`StatementBudgetIT` 的预算不变。有意的可见变化：暗色的次要文字稍亮、暗色控件背景稍亮；示范门户的退订链接指向门户。
+
+**独立评审之后的修订**（2026-10-19）：
+1. M1 缺省拒绝：`CancelExternalJob` 缺省只取消该类型、由流程的操作人开始的作业，别人的与不存在同一个 404；`.requestedBy(ctx -> 用户)` 代表已知所有人，`.anyRequester()` 须显式（D52 第 2 条、11 §4a、CLAUDE.md）。
+2. M2 从应用 SPA 证明测试辅助函数：`@jabiz/client/vite` 在 Vitest 中把 `vitest`、`vitest-axe` 指向 SPA 自己的副本（`TEST_PACKAGES`）；Playwright 的辅助函数只用 `@playwright/test` 的类型，
+   由调用方交出 `expect`（`expectAccessible(page, 名称, { expect })`，另有 `accessibilityViolations(page)`）；`useAppearance` 改名 `setAppearance`，去掉 e2e 的 `rules-of-hooks` 例外；
+   示范门户新增 Vitest 测试 `src/a11y.test.tsx` 与以 `tsconfig.e2e.json` 做类型检查的 Playwright 示例 `e2e/a11y.spec.ts`（门户没有自己的 Playwright 配置：它的页面在平台的 e2e 中检查），
+   devDependencies 增加 `vitest-axe`、`@playwright/test`、`@axe-core/playwright`（平台的版本，`app:check` 检查）。
+3. Low：执行器补记过期租约时以 `SKIP LOCKED` 取作业行（业务流程在长事务中取消不会使领取等待）；取消时先补记该作业的过期租约；`MailUnsubscribe` 读出令牌后即从地址栏去掉，
+   状态在一个常驻的 live region 中变化；`theme.test.ts` 比较原始比值并检查 `Combobox` 的触发按钮；`WCAG_TAGS` 冻结且只定义一处；`validRelativePath` 去掉多余的判断；
+   11 §4a 写明被取消的尝试的输出文件成为孤儿被清扫；D52 的兼容说明写明 17 参构造保留。
+4. 新增测试：`ExternalJobCancelIT`（别人的作业 404 且与不存在相同、`requestedBy` 与 `anyRequester`、结果记录后再取消为 422、取消前租约已过与取消后租约才过时 `onCancelled` 都只一次、
+   多次尝试的用量合计、取消后执行中的尝试永久失败仍为 `CANCELLED`、另一事务持有作业行时领取不等待）、`CancelExternalJobTest`、`MailTemplatesTest`（第一个入口没有路径、无效路径在运行时回落）、
+   `MailUnsubscribe.test`（`StrictMode` 中只 POST 一次、地址栏去掉令牌）、`vite.test.ts`（测试工具的别名）、门户 `a11y.test.tsx`。
+5. CLAUDE.md §6 的 e2e 环境变量加上 `JABIZ_SECURITY_SIGN_IN_RATE_LIMIT_PER_USER_ADDRESS` 与 `..._USER_BURST`（与 CI 相同）。
+
+**未做**：流式结果推送（V-1）；暂停中断正在执行的尝试；长时间暂停后自动失败；`GET /api/external-jobs/{id}` 显示"已暂停"；提供方侧的幂等；RFC 8058 一键退订；到期存档的物理删除；官方 SDK 客户端。
+
+#### 16v-2 按业务参数暂停作业类型（1–1.5 天）
+
+分支 `1.2/phase-16v2-job-gate`，16v-1 合入后从 `1.2/platform` 拉出。实施 D52 第 4 条。
+
+**16v-2 状态**：✅ 已实施（PR 待建）。
+
+| # | 内容 | 实施 |
+|---|---|---|
+| 3 | 按业务参数暂停作业类型 | core `ExternalJobType…enabledBy(参数键)`（record 组件 18 → 19；键格式错误由 `problems()` 报告）。runtime `ExternalJobGate`：每次轮询（与 `runPending()`）在任何领取事务之前，对声明了 `enabledBy` 的每个键以系统身份经 `ParamService` 读一次此刻（`Clock`）生效的值；不是布尔 `true`（缺失、`false`、其他类型、读不出来）即暂停。暂停的类型的领取事务名额为 0：照常补记过期租约、给出已取消与次数用尽的结局，不插入领取——排队与等待重试的作业等待、不用掉尝试；执行中的尝试照常结束。`StartExternalJob` 与取消照常（V-3）。暂停、恢复与原因的变化记 INFO，量规 `jabiz.external.job.held`（只有 `job_type`）。`completeWithoutHandler` 暂停时为 `ExternalJobTypeHeldException`，`ScenarioRunner` 报告为该步骤的失败并说明原因。启动检查 `EXTERNAL`：键不在任何 `ControlledParams` 中为警告 |
+| 文档 | | D52 第 4 条与 16v-2 的实现说明、11 §4a（"按业务参数暂停"、观测、启动检查、场景回放）、06 §2.3（"暂停作业类型"）、07 §3.1、13（仪表）、CLAUDE.md、`guide/platform-features.md` |
+
+示范应用不声明 `enabledBy`：受控参数要先存在（新建也经受控变更或迁移），否则示范的作业、场景与 e2e 全部暂停；没有自然的用法，不为示范而加迁移（D52 实现说明）。
+
+**验收**
+- [x] `./gradlew check` 全部通过（含 `:app:platformCheck`、场景快照、覆盖率门禁）；前端 `pnpm check:api` 不变（接口不变，前端未改动）。
+  （2026-10-19，评审修订后：core 867、ext-geo 5、runtime 530、app 1218 个测试，全部通过；`pnpm check:api` 一致。）
+- [x] `ExternalJobGateIT`：参数为 `false` 时排队的作业等待、不插入领取、不用掉尝试，开始照常登记，暂停只记一次日志；等待重试的作业同样等待，打开后以第 2 次尝试成功；
+  执行中的尝试在参数关闭后照常成功，而下一个作业不被领取；打开后下一次轮询即恢复（暂停与恢复各一条 INFO）；参数缺失或为文本 `"true"` 即暂停；
+  预定的修改（`PARAM_SCHEDULE`）到时生效，打开与关闭都一样；暂停中的作业经接口取消，`onCancelled` 得到没有尝试的结局；其他类型不受影响；
+  暂停时过期租约照常补记为 `LEASE_EXPIRED`、最后一次的过期使作业 `FAILED`，而不再领取；暂停中的 `completeWithoutHandler` 以 `ExternalJobTypeHeldException` 说明原因；
+  场景中 `runExternalJobs` 不领取、`completeExternalJob` 是第 3 步的失败并说明参数为 `false`；
+  （独立评审之后）参数读不出来即暂停、只记一条 WARN，恢复后照常；只有一个空位的实例中暂停的类型不占空位；暂停时最后一次租约过期调用失败流程；
+  暂停时次数用尽的作业照常 `FAILED` `ATTEMPTS_EXHAUSTED`；各测试只看自己的作业，不看全局的执行数。
+- [x] 单元测试：core `ExternalJobTypeTest`（`enabledBy` 的声明与格式、18 参构造器不暂停）；runtime `ExternalJobGateTest`（只有布尔 `true` 放行、每个键只读一次且以系统身份、
+  没有参数的类型不读、读不出来即暂停、量规只带类型名、缺失与读不出来记 WARN 而 `false` 记 INFO、读错误不在每次轮询记）、`ExternalJobChecksTest`（键格式错误为错误、不受控为警告、受控的通过、
+  启动时没有生效的值或读不出来为警告）。
+
+**独立评审之后的修订**（2026-10-19）：M1 路线图中 16v 一节重复（旧的一份与错放的 16u 的 QuizBuks 块）已删去，QuizBuks 的后续修改写明先建 `qb.ai.enabled`；
+L1 缺失或读不出来的参数记 WARN，启动检查对没有生效的值警告；L2 读错误只在变化时记；L3 11 §4a 写明暂停在约一个轮询间隔内生效、正在进行的领取仍可能照常；
+L4 共享仪表的注释；L5 13 写明每个键每次轮询多一个查询观测与一条 SELECT；不受控键的警告写明四眼的取舍。
+
+**兼容**（线 1.2 内）：只新增。`ExternalJobType` 增加 record 组件 `enabledBy`（18 → 19），原 14 参、17 参与 18 参构造器保留，都不暂停；`ExternalJobChecks` 原四参与五参构造保留。
+不声明 `enabledBy` 的类型行为不变，也不读参数；没有迁移，OpenAPI 不变，`StatementBudgetIT` 的预算不变。
+
+**未做**：暂停中断正在执行的尝试；长时间暂停后自动失败；`GET /api/external-jobs/{id}` 显示"已暂停"（D52 的"未做"）。
+
+**QuizBuks 需要的修改**（不在平台分支；每个平台 PR 合入后在 `1.2/quizbuks` 以同步 PR 做）：
+- 16v-1 之后：`qb.ai.questions` 与 `qb.ai.cover` 声明 `.onCancelled(QB_AI_JOB_CANCELLED)` 按实际用量结算，删去 `QB_AI_JOB_STOPPED` 及其 `jabiz.external-job.finished` 订阅；
+  `QB_AI_CANCEL` 改用步骤 `CancelExternalJob`；配置 `jabiz.mail.unsubscribe-paths.sponsor` 与 `.app` 并在两个 SPA 中挂载 `<MailUnsubscribe/>`，从运维 §1.2 与上线检查表中去掉"能打开 `/admin/`"的要求；
+  改用 `@jabiz/ui/testing(/playwright)` 并删去复制的辅助函数；可选为日记导出声明 `RetentionPolicy.of("GeneratedFile")`。
+- 16v-2 之后：两个 AI 类型声明 `.enabledBy("qb.ai.enabled")`，并把 `qb.ai.enabled` 列入 `ControlledParams`；删去 `quizbuks.ai.halted` / `QB_AI_HALTED`，相应修改测试。
+  **先建 `qb.ai.enabled`**（布尔，经受控变更或应用自己的迁移写入 `true`），再部署声明了 `enabledBy` 的版本：参数缺失即暂停，否则部署后**所有 AI 作业都暂停**（启动检查对此警告）。
+
+### 16w 外部作业的采用缺口：几种类型的取消、没有用量的尝试、扩展的测试出口（16w-1：1.5–2 天；16w-2 流式推后）
+
+来源：QuizBuks 采用 16v 之后发现的平台缺口，16w 计划（产品负责人 2026-10-19 确认，W-1 至 W-11 全部按建议）。决策 **D52** 的补充（第 2 条可声明几种类型、第 5 条没有用量的尝试、
+第 1 条报告没有用量的尝试数）、D38 实现说明第 5 条的修改；12 §9 / §11 的 `@jabiz/admin/testing` 是 D22、D34 的实现说明。没有迁移；OpenAPI 不变；`StatementBudgetIT` 不变。
+
+**确认的问题与回答**（W-1 至 W-11，全部已确认）：
+
+| # | 问题 | 回答 |
+|---|---|---|
+| W-1 | 是否做流式结果（16w-2） | **推后**：QuizBuks 20 题试运行中超过约 5% 的 AI 尝试超时时才做；做时另立决策 D53 |
+| W-2 | 几种类型怎样给出 | `CancelExternalJob.of(List<String>, …)`，不用可变参数 |
+| W-3 | 没有用量的尝试给到什么程度 | 只给个数 `unrecordedAttempts`，不给逐次的清单 |
+| W-4 | 什么算没有用量的尝试 | 结局为 `LEASE_EXPIRED` 或 `TIMED_OUT` 且没有用量行；`FAILED` 不算（处理器自己的结局，它有机会先记下用量：没有回答的调用先 `recordUsage(估计)` 再重新抛出，评审 M1） |
+| W-5 | 迟到实例的用量 | 照记到那次 `LEASE_EXPIRED` 的尝试上（只一次）；结果、输出文件与结局仍不变 |
+| W-6 | QuizBuks 怎样为没有用量的尝试计费 | 每次按预留的输入加 `maxTokens` 的输出，与 `ClaudeApi.unanswered` 同一依据（在 QuizBuks 的同步 PR 中） |
+| W-7 | 扩展的 lint 是否收紧 | 拒绝 `@jabiz/ui(/*)`、`@jabiz/client(/*)`（提示经 `@jabiz/admin`）与 `@jabiz/ui/testing`（提示 `@jabiz/admin/testing`），`@jabiz/admin/testing` 只在测试中 |
+| W-8 | 决策的形式 | 现在只补充 D52 与 D38 的实现说明；D53 只在做 16w-2 时才立 |
+| W-9 | 流式请求的上限（只用于 16w-2） | 最长 15 分钟，闲置缺省 30 秒 |
+| W-10 | 示范（只用于 16w-2） | 示范应用改用流式 |
+| W-11 | PR | 16w-1 一个 PR |
+
+#### 16w-1 几种类型的取消、没有用量的尝试与迟到的用量、扩展的测试出口
+
+分支 `1.2/phase-16w1-adoption-gaps`，从 `1.2/platform`（`1d347de`，16v-2 已合入）拉出。
+
+**16w-1 状态**：✅ 已实施（PR 待建）。
+
+| # | 内容 | 实施 |
+|---|---|---|
+| 1 | 一个取消步骤可声明几种类型 | runtime `CancelExternalJob.of(List<String>, ctx -> 作业号)`（列表不得为空或重复，保持顺序）；`Metadata` 增加 `jobTypes`（6 → 7，原六参构造保留，`jobType` 为第一个）；判断为 `jobTypes.contains(…)`，缺省拒绝、`.requestedBy` / `.anyRequester()`、同一个 404、`.ifOpen()` 与 422 都不变；`execute` 与 `problems()` 一次报告全部未声明的类型 |
+| 2 | 扩展的测试出口 | `frontend/src/lib/testing.ts` 即 `@jabiz/admin/testing`（转出 `@jabiz/ui/testing` 的 `expectAccessible`、`WCAG_TAGS`；只有 Vitest 的，不做 Playwright 版本）；`tsconfig.extension.json` 的 `paths` 与 `vite.config.ts` 的别名（在 `@jabiz/admin` 之前）；扩展的 lint（W-7）分页面与测试两份配置；`src/lib/testing.test.ts` 保证 `@jabiz/admin` 与生产源码不引用测试出口（生产包没有 Vitest 与 vitest-axe）；示范扩展的页面测试以它在亮暗两种外观下过 axe |
+| 3a | 没有用量的尝试数 | core `ExternalJobCancellation`（10 → 11）、`ExternalJobFailure`（9 → 10）、`ExternalJobCompletion`（9 → 10）在最后增加 `unrecordedAttempts` 与 `hasUnrecordedAttempts()`，原构造保留（为 0）；runtime `ExternalJobRecorder.attemptUsage` 一条语句（尝试 `LEFT JOIN` 用量）读出合计与个数，代替 `RunExternalJobCallback` 中的 `usage()`，语句数不变；操作记录的摘要带上个数 |
+| 3b | 迟到实例的用量 | `ExternalJobExecutor.recordAttempt` 插入尝试冲突时，已记的尝试为 `LEASE_EXPIRED` 且没有用量行即在同一事务（持有作业行锁）中补记用量（`ExternalJobRecorder.insertLateUsage`，`ON CONFLICT (job_id, attempt_no, metric) DO NOTHING`）；结果、输出文件与结局不变（`DISCARDED`）；提交后计入 `jabiz.external.usage` 并记 WARN；结局流程之前到的使那次尝试不再算没有用量，之后到的只改变用量报表、不再调用流程（11 §4a） |
+| 文档 | | D52（第 1 条的一点、第 2 条的补充、第 5 条、理由、放弃的方案、16w-1 实现说明）、D38 实现说明第 5 条、11 §4a、06 §2.3、12 §8 / §9 / §11、CLAUDE.md §4、`guide/admin-extension.md`、`guide/platform-features.md`、用量报表模板的说明 |
+
+**验收**
+- [x] `./gradlew check` 全部通过（含 `:app:platformCheck`、场景快照、覆盖率门禁）；前端 `pnpm lint`、`typecheck`、`test`、`check:api`（接口不变）；
+  `JABIZ_ADMIN_EXTENSION=../backend/app/admin-extension pnpm ext:check`；示范门户 `app:check`；端到端 `pnpm e2e`。
+  （2026-10-19，评审修订后：core 873、ext-geo 5、runtime 540、app 1235 个测试；前端 Vitest 769 个；扩展 8 个与 bundle 步骤；e2e 46 个（修订前；修订不改界面），全部通过。）
+- [x] `CancelExternalJobTest`：列出的任何类型都取消（操作人、时间、操作）、列表外的类型与不存在相同、空与重复的列表被拒、全部未声明的类型一次报告、单一类型的形式不变、
+  `requestedBy` 与 `anyRequester` 对几种类型同样适用。
+- [x] `ExternalJobCancelIT`：两种类型的步骤各取消一个；第三种类型的作业与不存在同一个 404（`ifOpen` 也一样）；别人的作业仍 404。
+- [x] `ExternalJobUnrecordedIT`（新）：失败计入租约过期的尝试；完成计入之前过期的尝试；取消计入实例死掉的执行中尝试；排队中取消的为 0；超时而没有用量的计入、有用量的不计；
+  `FAILED` 而没有用量的不计；结局流程之前到的迟到用量照记并使个数为 0（计数器增加）；之后到的只进报表、不再调用流程；重复的迟到记录只写一次；迟到的结果与文件仍不交出；
+  各测试之后断言 `sys_external_job*` 上没有 UPDATE / DELETE / TRUNCATE。`ExternalJobIT.aLateInstanceDropsItsResultAndTheCompletionRunsOnce` 另断言迟到的用量照记、完成流程得到合计且个数为 0。
+- [x] 单元测试：core `ExternalJobCancellationTest`、`ExternalJobOutcomesTest`（新：原构造器、`hasUnrecordedAttempts`、`toString` 不含结果与消息）；runtime `ExternalJobAttemptUsageTest`（新：只有过期与超时而没有用量的计入）。
+- [x] 前端：`extension-lint.test.ts`（`@jabiz/admin/testing` 在测试中允许、在页面中拒绝；`@jabiz/ui`、`@jabiz/client`、`@jabiz/ui/testing` 被拒并提示替代；测试中其他规则照旧）、
+  `src/lib/testing.test.ts`（即 `@jabiz/ui/testing` 的辅助函数；`@jabiz/admin` 与生产源码不引用它）、示范扩展 `StockOverviewPage.test.tsx` 的 axe 测试。
+
+**兼容**（线 1.2 内）：只新增。四个 record 增加组件（`CancelExternalJob.Metadata` 6 → 7、`ExternalJobCancellation` 10 → 11、`ExternalJobFailure` 9 → 10、`ExternalJobCompletion` 9 → 10），原构造器全部保留；
+只有 record 解构与按组件的反射需要改写，字面量 `CancelExternalJob.of(null, …)` 有了歧义；把这三种输入写成 JSON 交给流程接口的测试（伪造的完成，期望 403）要带上
+`unrecordedAttempts`，否则在权限检查之前即因缺少原始类型的值而 400（示范场景 `product_copy.yml` 相应加上）。不用 `unrecordedAttempts` 的应用没有变化。
+有意的可见变化：迟到实例的用量出现在 `sys_external_job_usage`、报表 `jabiz.external_job_usage` 与计数器中。扩展的 lint 只拒绝 D22 本来就不允许的引用
+（示范扩展与 QuizBuks 的扩展都只引用 `@jabiz/admin`，不受影响）。
+
+**未做**：尝试中报告的用量立即写入；平台自己估计没有用量的尝试的用量；逐次的清单；`@jabiz/admin/testing` 的 Playwright 版本；报表中没有用量的尝试一列；流式结果（16w-2）；
+迟到的用量与结局流程的事务恰好同时提交的并发测试（一条语句一个快照，由设计保证；结局流程的步骤中不能阻塞地等待）。
+
+**独立评审之后的修订**（2026-10-19，没有 High）：
+1. M1：`FAILED` / `EXTERNAL_CALL_FAILED` 而没有用量的尝试照 W-4 不计入个数；D52 第 5 条、11 §4a 与 CLAUDE.md 写明调用计费的提供方的处理器捕获 `ExternalCallException`、
+   先 `recordUsage(估计)` 再重新抛出，去掉"处理器回答了"的错误说法；测试 `aFailedAttemptWhoseCallGotNoAnswerIsNotUnrecorded`。
+2. M2：扩展的 lint 以 `no-restricted-syntax` 拒绝 `import()` / `require()` 引用 `@jabiz/ui*`、`@jabiz/client*` 与（非测试中）`@jabiz/admin/testing`，`files` 扩大到全部 JS / TS 扩展名；
+   测试的范围加上 `test/` 目录（共用辅助文件放在那里，`guide/admin-extension.md`）；构建后的检查：Vite 插件 `noTestCodeInBundle` 在通用后台的每次构建中、`ext:check` 的 `bundle` 步骤
+   在带扩展构建后读回 `assets/*.js`，有 Vitest、`@vitest/*`、vitest-axe 或 axe-core 即失败（以页面中引用 `@jabiz/admin/testing` 手工验证过会失败）；`testing.test.ts` 的模式认出副作用
+   import、`import()`、`require()` 与 `export … from`。
+3. M3：上面 W 表的 W-8 至 W-11 改正（原表把不做 Playwright 版本当作 W-8，移到第 2 项）。
+4. Low：`CancelExternalJob.Metadata` 只要求 `jobType` 是 `jobTypes` 之一、没有 null（L1）；11 §4a 写明超时尝试的部分用量可能偏少（L2）与迟到的用量可能改变已结束的月份（L5）；
+   重复的记录（已记的尝试不是 `LEASE_EXPIRED`）回答作业的结局而不是 `DISCARDED`、不记迟到的 WARN（L3，`ExternalJobIT.aRecordRepeatedAfterItsCommitReportsTheJobsOutcome`）；
+   `guide/admin-extension.md` 改正 `@jabiz/admin` 导出的内容、12 §11 加上"经 `@jabiz/admin`"（L4）；用量合计溢出时停在 `Long.MAX_VALUE` 并记 WARN。
+5. 新增测试：租约先被记为 `LEASE_EXPIRED` 的超时尝试（有用量与没有用量）、取消时补记过期租约之后迟到的用量（`ExternalJobUnrecordedIT`）。
+   `unrecordedAttempts` 在 JSON 中保持严格（缺少即转换失败，拒绝而不是放行）。
+
+**QuizBuks 需要的修改**（不在平台分支；合入后在 `1.2/quizbuks` 以同步 PR 做）：
+- 取消：`QB_AI_CANCEL` 用一个步骤 `CancelExternalJob.of(List.of(AiQuestionsJob.TYPE, AiCoverJob.TYPE), ctx -> externalJobId).ifOpen()`；删去 `QB_AI_CANCEL_QUESTIONS_JOB`、
+  `QB_AI_CANCEL_COVER_JOB`、`cancelPlatformJob`、两处 `CallProcess.when` 及其消息、`MessagesTest` 与 `ProcessAccessIT` 中的条目，并修改文档。
+- axe：`admin-extension/src/ai.test.tsx` 改用 `@jabiz/admin/testing` 的 `expectAccessible()`，删去复制的辅助函数。
+- 计费（W-6）：`QB_AI_JOB_CANCELLED`、`QB_AI_JOB_FAILED`、`QB_AI_JOB_COMPLETED` 对每次没有用量的尝试计 `reservedInputTokens` 的输入加 `maxTokens` 的输出
+  （题目 `ClaudeApi.maxTokens(count)`，封面 `AiCoverJob.MAX_TOKENS`；取自作业保存的参数，费用经 `AiCost`），测试 `anAttemptWhoseInstanceDiedIsChargedItsEstimate`
+  （失败、取消、完成各一）与 `aLateAttemptsRecordedUsageIsChargedNotTheEstimate`；运维 §7.8 删去"实例崩溃的尝试计零"。
+
+#### 16w-2 流式结果（推后）
+
+**16w-2 状态**：⏸ 计划中、推后（W-1）。只在 QuizBuks 20 题试运行中超过约 5% 的 AI 尝试超时时才做；做时另立决策 **D53**（W-8），W-9（最长 15 分钟、闲置缺省 30 秒）、W-10（示范改用流式）只适用于那时。
+
+### 16y 手工处理待办（0.5 天）
+
+来源：QuizBuks 的核对待办（Stripe 答复不符等）没有流程会关闭，后台也没有关闭的操作（需求方 2026-10-22 同意）。分支 `1.2/phase-16y-task-resolve`，从 `1.2/platform`（`4b54187`）拉出。
+
+- 流程 `TASK_RESOLVE`（权限 `task.resolve`，平台不授予任何角色）：本人看得到的开放待办以 `DONE` / `CANCELLED` 关闭，说明必填，记关闭人与 `closeNote`（迁移 V43）；
+  审批待办拒绝（`TASK_CLOSED_BY_ITS_PROCESS`），已关闭的拒绝（`TASK_NOT_OPEN`），看不到的 404。设计 18 §5.3a。
+- 通用后台 `/tasks` 的"处理"（持有 `task.resolve` 时，非审批待办）。
+- 测试：app `TaskIT`（看得到才能处理、说明必填、只处理一次、审批待办拒绝、记入审计）、前端 `TasksPage.test.tsx`。
+
+**16y 状态**：✅ 已实施（PR 待建）。
+
+### 16z 登录页显示构建的提交（0.2 天）
+
+来源：需求方 2026-10-22，为确认部署的是最新版本。分支 `1.2/phase-16z-build-commit`。约定插件把 `JABIZ_BUILD_COMMIT` 作为 `VITE_JABIZ_BUILD_COMMIT` 传给 SPA 的构建，
+通用后台的登录页在表单下显示前 12 位；`SignInForm` / `AuthFrame` 加可选的 `footer`；平台 `Dockerfile` 收 `--build-arg JABIZ_BUILD_COMMIT`。设计 17 §3.1。
+测试：`LoginPage.test.tsx`（有与没有提交）。
+
+**16z 状态**：✅ 已实施（PR 待建）。
+
+### 16za 验证邮箱的较早链接仍有效（0.3 天）
+
+来源：需求方 2026-10-23（QuizBuks：注册后两封验证邮件，第一封的链接无效）。分支 `1.2/phase-16za-verify-links`。决策 D53：验证邮箱的较早、未过期的链接仍有效，
+先用的生效（`MailTokens.consumeAnyUnused`）；注册完成页的重新发送放在"没有收到邮件？"之后，链接无效页加一句提示。设计 18 §5.6。测试：`SignUpIT`、`blocks.test.tsx`。
+
+**16za 状态**：✅ 已实施（PR 待建）。
+
+### 16zb 以邮件中的链接登录（2 天）
+
+来源：需求方 2026-10-23（QuizBuks：分享一个发布的链接，只输入邮箱即可开始答题）。分支 `1.2/phase-16zb-email-link`。决策 D54：入口开启 `email-link` 后，
+`POST /api/auth/email-link` 寄出一次性登录链接（任何地址同样答复），打开链接登录、接管可预占的账号或为无人使用的地址开户，第二因素照旧；
+`@jabiz/client` 的 `requestEmailLink` / `signInWithEmailLink`，`@jabiz/ui` 的 `EmailLinkForm` 与 `MailLinkPage` 的 `email-link` 页。设计 10 §15.11。
+测试：`EmailLinkIT`、`SignInEntriesTest`、`EmailLink.test.tsx`、`AuthContext.test.tsx`、`account.test.tsx`。
+
+**16zb 状态**：✅ 已实施（PR 待建）。
+
+### 16zc 可以尚未设置的业务参数（0.5 天）
+
+来源：需求方 2026-10-23（QuizBuks：银行转账充值尚未配置时，商家看到的是一串"业务参数 … 没有生效的值"）。分支 `1.2/phase-16zc-optional-params`。
+平台步骤 `LoadParams.optional(ctx -> 业务时间, 结果键, key…)`：没有生效值的键在 `ParamValues` 中缺席而不报 `PARAM_NOT_FOUND`；
+`ParamValues.find(key, 类型)`（`Optional`）与 `has(key)`；`ParamService.loadAvailable`（平台代码）。兼容的新增，`LoadParams.of` 不变。设计 04 §9、06 §2.1。
+测试：`ParamValuesTest`、`ParamServiceIT.optionalParametersWithoutAValueAreAbsent`。
+
+**16zc 状态**：✅ 已实施（PR 待建）。
+
+### 16zd 每一页都标明测试系统（0.5 天）
+
+来源：需求方 2026-10-24（QuizBuks：测试环境与正式环境运行同一镜像，页面要非常明显地区分）。分支 `1.2/phase-16zd-environment-badge`。
+运行时设置 `jabiz.web.environment`（环境变量 `JABIZ_WEB_ENVIRONMENT`）：`production` 为正式系统，其他名字（缺省 `test`）为测试系统——没有声明自己是正式的系统永远不会看起来像正式的。
+`GET /api/auth/entries/{name}` 多返回 `environment`，前端登录前就读到；`@jabiz/client` 的 `useEnvironment()`，`@jabiz/ui` 的 `EnvironmentBanner`（警示色的通栏横条：
+环境名大写 + "测试环境，不是正式版"，三种语言，并在文档标题前加 `[TEST]`；正式系统与尚未读到时什么也不显示），`AppShell` 与 `AuthFrame` 自己渲染它，
+通用后台与建在它们上的控制台因此每一页（含登录页）都有；自带外框的前端把它放在外框顶部。名字只允许字母、数字、空格、连字符（至多 32 字符），
+`SpaConfigCheck` 检查。设计 17 §3.2、10 §15.1。
+测试：`SpaConfigCheckTest`、`SignUpIT`（`environment: test`）、`environment.test.tsx`、`environment-banner.test.tsx`、`app-shell.test.tsx`、`LoginPage.test.tsx`、e2e `login.spec.ts`。
+
+**16zd 状态**：✅ 已实施（PR 待建）。
+
+### 16ze 应用邮件中的登录链接与按地址退订（1 天）
+
+来源：需求方 2026-10-24（QuizBuks：只开放给指定邮箱的发布，给清单中的每个地址寄一封邮件，点链接直接进入答题页；选了一封邮件、一次点击的方案）。
+分支 `1.2/phase-16ze-mail-invite`。决策 D55：`MailTemplate.signInLink(有效期)`（应用模板能取的唯一平台令牌 `jabiz.signIn`，随之声明 `entry` 与 `to`；
+有效期 ≤ `jabiz.security.email-link.max-ttl`，缺省 30 天，启动检查）；`SendMail` 发送时检查入口与返回路径（422 `MAIL_SIGN_IN_LINK`）；打开链接即 D54 的流程。
+通知可发给没有账号的地址：退订令牌代表地址，`SEC_MAIL_ADDRESS_OPT_OUT`（`internal()`，由退订接口以系统身份运行）写 `sys_mail_address_optout`（迁移 `db/jabiz/V44`，
+平台实体 `MailAddressOptOut`），投递对该地址的该模板记 `SKIPPED`。设计 18 §5.6、10 §15.11。
+测试：`MailTemplateTest`、`MailChecksTest`、`JwtServiceTest`、`MailIT`（应用邮件的链接开户与登录、入口与路径的拒绝、地址退订与大小写）、`ProcessAccessIT`。
+
+**16ze 状态**：✅ 已实施（PR 待建）。
+
+### 16zf-a 裸域名转向到一个路径（0.2 天）
+
+来源：需求方 2026-10-25（QuizBuks：答题人前端移到 `/taker/`、招商网站在 `/biz/`，裸域名 `https://{host}` 缺省转到 `/biz/`）。分支 `1.2/phase-16zf-a-root-redirect`。
+`jabiz.web.root-redirect`（环境变量 `JABIZ_WEB_ROOT_REDIRECT`）：对恰好 `/` 的 `GET` / `HEAD` 在查找 SPA 之前 302 到该路径；只能是本主机的绝对路径（`SpaConfigCheck`）。
+`jabiz.web.redirects[i].from` / `.to`：搬走的前缀，其下路径 301 到新前缀下的同一路径（此前印出、寄出的链接仍有效）。两者都保留查询串。不设时与从前相同。设计 17 §3.2。
+测试：`SpaFallbackFilterTest`、`SpaConfigCheckTest`。
+
+**16zf-a 状态**：✅ 已实施（PR 待建）。
+
+### 16zf-b 静态站点的多页（0.2 天）
+
+来源：需求方 2026-10-25（QuizBuks 招商网站 `/biz/`：每种语言一组页面，地址如 `/biz/zh/pricing/`）。分支 `1.2/phase-16zf-b-static-pages`。
+`StaticPages`：没有入口的 SPA 的每个目录可以有自己的 `index.html`，启动时扫描一次，`SpaFallbackFilter` 对命中目录的路由交出该页；其他路由仍回退到首页。设计 17 §3.2。
+只算该站点自己拥有的目录（`/` 上的站点看得到所有 SPA 的文件，别的 SPA 的页面归它们）；目录名带点的不是客户端路由，不算。`HEAD` 与从前一样不回退（只有 `GET` 的路由回退）。
+测试：`SpaFallbackFilterTest`、`StaticPagesTest`（含 jar、嵌套 jar 与展开目录的地址）。
+
+**16zf-b 状态**：✅ 已实施（PR 待建）。
+
+### 16zg 经应用自己的邮件服务器发信（1 天）
+
+来源：需求方 2026-10-25（QuizBuks Q29：商家用自己的 SMTP 服务器发邀请，平台的服务器只发平台自己的邮件）。分支 `1.2/phase-16zg-mail-sender`。决策 D56。
+核心 `MailSenderSettings`（主机、端口、TLS、用户名、密封的密码、发件地址与名称，`problems()` 给出平台拒绝的理由）与 `MailSenderSource`（应用声明的实体与键字段，同步地把一行换成设置）；
+核心 `SealedSecrets`（AES-GCM，`JABIZ_SEAL_KEY`），运行时 `SecretSealer` 与步骤 `SealSecret`；`SendMail.via(ctx -> 键)`，`sys_mail_message.sender_key`（V45）；投递经 `MailSenders` 为每次发送建发送器（超时、认证、TLS、证书校验），
+失败记服务器的理由、绝不回退到平台的服务器；启动检查 `MAIL`（一个来源、实体与字段存在、有密封密钥；测试开关在非 dev 告警，且只对本机的服务器生效）。设计 18 §5.6、10 §6。
+测试：`MailSenderSettingsTest`、`MailSenderSourceTest`、`SealedSecretsTest`、`MailChecksTest`（来源的检查）；`MailIT` 以第二个本地 SMTPS 服务器（要登录）：以商家名义到达、
+密码错 / 键不存在 / 未验证 / 只有明文的服务器都 `FAILED` 且平台的服务器收不到，改正后重试经商家的服务器发出。
+独立评审之后：测试开关只放宽本机的服务器（误开在生产不削弱商家服务器的校验）；两个来源经 `SendMail.problems` 不再抛异常而由 `MailChecks` 一次报告；D56 的剩余风险写明可达性探测、`sensitive()` 由应用声明、`SealSecret` 的密钥检查只覆盖邮件来源。
+
+**16zg 状态**：✅ 已实施（PR 待建）。
+
+### 16zi 菜单分节（0.5 天）
+
+来源：需求方 2026-10-26（QuizBuks Q34b：商户后台的左边菜单按业务分组、组间加分割线）。分支 `1.2/phase-16zi-nav-groups`。兼容的新增，向前合并到 1.3。
+`@jabiz/ui` 的 `ShellNav` 新属性 `groups`（`ShellMenuGroup`：`key`、可选的 `label`、`items`），代替 `items` 使用：每节一个 `SidebarGroup`，
+有标题的节以 `role="group"` 与标题命名，第二节起前面一条 `SidebarSeparator`，空节不显示；`items` 的用法不变。设计 12 §12。
+测试：`app-shell.test.tsx` 的分节（空节不显示、两条分割线、带标题的节是有名称的组且包含其项、没有标题的节不是组、当前页标记、axe）。
+
+**16zi 状态**：✅ 已实施（线 1.2，PR #244），向前合并到 1.3。
+
+### 16zj 提示安装到主屏幕（1 天）
+
+来源：需求方 2026-10-27（QuizBuks Q38：引导答题者把 App 添加到手机桌面）。分支 `1.2/phase-16zj-pwa-install`。兼容的新增，向前合并到 1.3。
+浏览器不允许网页自动添加到主屏幕：`@jabiz/client` 的 `useInstallPrompt()`（纯函数 `installSituation`：`prompt` / `ios` / `menu` / `in-app` / `installed` / `none`；
+`registerServiceWorker` 一开始就接住 `beforeinstallprompt`）与 `@jabiz/ui` 的 `PwaInstallBanner`、`PwaInstallGuide`（iOS 的分步指引、主屏幕 App 须再登录；
+关掉后 30 天不再出现、3 次后不再出现，`localStorage`；`dismissible={false}` 作为固定入口）。示范门户在登录后的外框中显示。设计 12 §PWA。
+测试：`install.test.ts`（各浏览器与 App 内置浏览器的 UA、iPad 自称 Mac、已安装、事件只用一次、拒绝后再提供、`appinstalled`、关闭的记忆与存储不可用）、
+`install.test.tsx`（各情况的文字与按钮、iOS 指引、关闭规则、固定入口、亮暗 axe）。
+
+**16zj 状态**：✅ 已实施（线 1.2，PR #258），向前合并到 1.3。
+
+### 16zk Facebook 与 LINE 登录（2 天）
+
+来源：需求方 2026-10-27（QuizBuks Q40：答题者与商户可用 Facebook、LINE 注册与登录，登录页参考淘宝，邮箱按方案 A）。分支 `1.2/phase-16zk-social-oidc`。兼容的新增，向前合并到 1.3。决策 D61。
+提供方的 `kind` 增加 `facebook` / `line`（缺省 issuer、`client_secret_post`、Facebook 的发现文档地址与令牌端点）；`IdTokenValidator` 只对 `line` 接受 HS256（client secret）；
+提供方设置 `sign-up-unverified-email`：不担保的邮箱照样开户（未验证、可预占、寄出验证邮件）；`SPONSOR_EMAIL_VERIFY` 在本账号的会话中（已登录的 `/api/auth/account/verify-email/check|confirm`）代替当前密码，`@jabiz/client` 的 `checkVerificationLink` / `confirmVerificationLink` 有会话时先在会话中问；
+`@jabiz/ui` 的 `FacebookMark`、`LineMark` 与 `OidcButtons` 的 `layout="icons"`（`SignInForm` 的 `oidcLayout`）。设计 10 §12、§15.7、12 §auth。
+测试：`IdTokenValidatorTest`（HS256 正确与错误的密钥、`line` 以外拒绝 HS256、`none`、以 RSA 公钥作 HMAC 密钥）、`OidcProvidersTest`（新种类的缺省与启动检查）、
+`OidcClientTest`（`client_secret_post`、Facebook 的发现文档与缺省令牌端点）、`OidcUnverifiedSignUpIT`（LINE 的 HS256 与 `client_secret_post`、未担保的邮箱开户为可预占、寄出验证、已被使用即 403、没有邮箱不开户、本人会话中验证保留关联、他人以链接接管删除关联）、
+前端 `blocks.test.tsx`（`OidcButtons` 的图标排列与标志、会话中验证、会话不被接受时改为匿名并提示，亮暗 axe）。
+
+**16zk 状态**：✅ 已实施（线 1.2，PR #266；决策改号 D61，PR #275），向前合并到 1.3。
+
+---
+
+## 阶段 17：线 1.3 的通用能力（外部商店平台的接入）
+
+线 1.3 的阶段（版本线表）：应用要作为第三方商店平台（Shopify 一类）的应用上架时，平台需要的通用能力。各阶段先出计划、经确认再实施。
+
+### 17a 入站 Webhook：只签正文的 HMAC 方案、不签名的事件号与重放、验签失败的状态码（已确认 2026-10-26，已实施，决策 D57）
+
+**缘由**：D37 的两种签名方案（`stripe`、`hmac-sha256`）都签了时间戳与事件号，所以"时间容差 + 按事件号去重"能挡住重放。
+Shopify 一类的发送方只对**原样正文**签名（`X-Shopify-Hmac-SHA256` = Base64(HMAC-SHA256(密钥, 正文))），时间（`X-Shopify-Triggered-At`）、
+主题（`X-Shopify-Topic`）、事件号（`X-Shopify-Event-Id`，同一事件的各次投递相同；`X-Shopify-Webhook-Id` 是投递号）与账户（`X-Shopify-Shop-Domain`）都在**不签名的请求头**里；
+正文本身多数不含事件号与主题。它的应用审核还要求验签失败答 **401**（D37 第 6 条是 400）。这三点都要改 D37，所以新增决策。
+
+**实施结果**（分支 `1.3/phase-17a-inbound-shopify`）：按下表实施，写成决策 D57（补充 D37），设计见 11 §2.5.1。与计划不同的两处（D57"实施中的细化"）：
+- 17a-4 的正文护栏与事件号唯一键都**按类型**：`(provider, event_type, external_event_id)` 与 `(provider, event_type, body_sha256) WHERE replay_guard`。
+  Shopify 的一次动作给几个主题同一个事件号，`orders/create` 与 `orders/updated` 的正文可以相同，跨类型的键会吞掉合法事件；因此不建 `sys_inbound_ignored`，白名单外的类型照旧不存储。
+  代价：截获者能以另一个已列出的主题再送一次同一正文，主题不可信（消费者以正文判断含义）。
+- 17a-5 的元数据不加到平台实体 `InboundEvent`（没有 JSON 字段类型），只经事件载荷与 `LoadInboundEvent` 给出。
+- 另：外部类型的 `/` 在 Outbox 事件类型中换成 `.`（`orders/paid` → `jabiz.inbound.<提供方>.orders.paid`，平台事件类型不允许 `/`）；拒绝状态码由 `InboundRejectedException` 带出，控制器不变。
+
+**决定（已确认，写成决策 D57，补充 D37，不取代）**
+
+| # | 决定 |
+|---|---|
+| 17a-1 | **新签名方案 `body-hmac-sha256`**（core `com.jabiz.inbound`，同步纯函数）：签名头名、编码（`base64` / `hex`）与"事件号头""类型头""账户头"都写在提供方配置的 `signed-body` 下（缺省即 Shopify 的四个头名与 Base64），方案名不叫 `shopify`（平台不绑一家）。常量时间比较，多个密钥任一匹配即通过（换密钥）。签名头缺失或重复、不是合法 Base64 / hex 即 `MALFORMED` |
+| 17a-2 | **没有签名的时间**：`InboundVerification` 的 `signedTime` 对这种方案为空，`sys_inbound_event.signed_time` 改为可空（迁移）；配置 `tolerance` 对它是启动错误（不能给出它做不到的保证）。消费者见到的时间只有接收时间 |
+| 17a-3 | **事件号、类型取自不签名的请求头**（`signed-body` 方案专有）：格式照旧（事件号 1–255 个可见 ASCII，类型过白名单）；缺失即 400。文档与 `LoadInboundEvent` 的说明写明：**这两项不可信，只用来去重与路由**，消费者必须从已签名的正文核对内容（同 D37 第 2 条"签名不等于内容可信"）|
+| 17a-4 | **重放护栏**：因为事件号不签名，截获一次请求的人可以换个事件号再送同一正文。对这种方案另加唯一键 `(provider, body_sha256)`：同一提供方的同一正文只存一次，第二次答 200 并记 `DUPLICATE`（发送方的重试本就是同一正文，行为不变）。白名单外的类型也只记哈希（不存正文），使"以别的主题重放"同样落空 |
+| 17a-5 | **账户等元数据头**：提供方可列出 `metadata-headers`（至多 8 个，每个值至多 255 个可见 ASCII），按原样存进新列 `sys_inbound_event.metadata`（jsonb），事件载荷与 `LoadInboundEvent` 给出；同样标明**不签名**。不在列表中的头一概不存 |
+| 17a-6 | **拒绝的状态码按提供方配置**：`reject-status`（`400` 缺省、可选 `401`）只用于签名失败（`MISSING_HEADER`、`MALFORMED`、`NO_MATCH`）；其他拒绝（大小、编码、JSON）仍是 400。正文与原因照旧不回给发送方 |
+| 17a-7 | **示范与工具**：`app` 的 `application-dev.yml` 加一个 `demo-shop` 提供方（`body-hmac-sha256`、`reject-status: 401`、元数据头 `X-Shopify-Shop-Domain`），`tools/demo/inbound-demo.sh` 能为它签名；场景回放步骤 `inbound` 支持给出请求头（`headers:`）|
+
+**不在 17a（建议移到"宿主入口"阶段，17b）**：ROADMAP 版本线表与需求的 17a 写了"公开接口的限流"。现有公开接口只读，已按客户端地址限流（15 §5、D47）。
+商店前台对应用的匿名请求经商店平台的**应用代理**（App Proxy）到达：来源地址都是平台的代理，按地址的桶会把所有商店的访客挤进同一个桶；
+真正的客户端地址在不签名的 `X-Forwarded-For` 中，代理请求由查询参数 `signature`（hex HMAC，签全部查询参数）认证。
+所以前台的限流只能在"验签过的代理请求"这一入口上按（商店、访客键、转发的地址）做，与入口本身一起设计才有意义。
+
+**要改的模块与类**
+- core `com.jabiz.inbound`：新 `BodyHmacSignature`（实现 `InboundSignatureScheme`；`sign` 供测试与回放）、`InboundSchemes` 登记；`InboundVerification` 允许接受而无签名时间（构造检查随之放宽）。
+- runtime `com.jabiz.runtime.inbound`：`InboundWebhookProperties`（`signed-body`、`metadata-headers`、`reject-status` 与校验）、`InboundWebhookChecks`（新组合的启动检查：`tolerance` 与 `signed-body` 同时出现、头名重复或非法、元数据头过多）、
+  `InboundEventExtractor`（按方案从头或正文取事件号与类型）、`InboundReceiver`（`body_sha256` 去重、元数据）、`RecordInboundEvent` / `InboundEvents` / `LoadInboundEvent`（元数据，空的签名时间）、`InboundWebhookController`（按提供方的拒绝状态码）、`InboundEntities`（实体 `InboundEvent` 加 `metadata`）。
+- 迁移 `db/jabiz/V46__inbound_body_hmac.sql`：`signed_time` 去掉 NOT NULL；加 `metadata jsonb`；部分唯一索引 `(provider, body_sha256) WHERE replay_guard`（`replay_guard boolean NOT NULL DEFAULT false`，只有新方案的行为真）；白名单外的哈希另存 `sys_inbound_ignored`（`provider`、`body_sha256` 唯一、`received_time`，保留策略同 `InboundEvent`）。全部只追加（`jabiz_protect_append_only`），封存照常。
+- 文档：`11-ledger-events-jobs.md` §2.5、`09-decisions.md` D57、`07-quality.md`（回放步骤的 `headers`）、根 `CLAUDE.md` 入站 Webhook 一句（不新增规则，只补"不签名的头只用于去重与路由"）。
+
+**测试清单**
+- core：`BodyHmacSignatureTest`（Base64 与 hex、多密钥、篡改一字节、头缺失 / 重复 / 非法编码、常量时间比较的路径）、jqwik 性质测试（签名后必通过、任一字节变化必失败）。
+- runtime 单元：`InboundWebhookPropertiesTest` / `InboundWebhookChecksTest`（新配置的每个错误）、`InboundEventExtractorTest`（从头取事件号与类型、缺失、非法）、`InboundReceiverTest`（拒绝状态码按提供方）。
+- app 集成 `InboundWebhookIT` 新用例：`demo-shop` 的正确请求 → 存档、发布事件、元数据可读；签名错 → 401，大小超限 → 400；同一正文换事件号再送 → `DUPLICATE`、不再发布；白名单外的类型 → 200 且只记哈希，再以白名单内的类型送同一正文 → `DUPLICATE`；`signed_time` 为空；只追加表上没有 UPDATE / DELETE。原有 `stripe` 与 `hmac-sha256` 的用例不变。
+- 场景回放：一个 `demo-shop` 场景（带 `headers:`）与快照；已有场景快照不变。
+- `./gradlew check`（含 `platformCheck`、覆盖率门禁）、`StatementBudgetIT` 不变（入站不在其路径上）。
+
+**风险**
+- 不签名的事件号与账户头：靠"只用于去重与路由、内容以签名正文为准"的约定与 17a-4 的正文哈希护栏；截获请求需要攻破 TLS 或泄露日志，平台不记录正文与签名。
+- 正文哈希去重会把两个字节完全相同的不同事件当成一个：只对新方案启用；同一正文的重复事件对消费者本应是幂等的（在 D57 中写明）。
+- 迁移改的是 1.3 的平台表（1.3 是最新线，可以加迁移）。
+
+**工作量**：2 天（core 0.5、runtime 与迁移 0.75、测试与示范 0.5、文档 0.25）。
+
+**待确认的问题**
+1. 方案名用中性的 `body-hmac-sha256`（缺省按 Shopify 的头名），还是直接叫 `shopify`？建议中性名。
+2. 17a-4 的正文哈希护栏是否要（建议要：代价是一列与一个部分索引）。
+3. "公开接口的限流"移到 17b（应用代理入口）一起做，是否同意？
+
+### 17c 封存过的列不再存在时报告（已确认 2026-10-26，已实施，决策 D58）
+
+**缘由**：封存为每个块记下各表封存时的列，校验按这些列重算（21 §2.1）；封存过的列被改名、删除或改类型，此前封存的每一行都会在每日校验时报告为 `MODIFIED`。
+QuizBuks 的 S0 迁移正是如此（五张只追加表的 `sponsor_id` 被改名），CI 全部通过，要到部署后才会发现（应用以 S0b 的 V30 改回）。平台自己的迁移与其他应用同样没有保护。
+
+**决定（已确认：警告、夹具放在 runtime `testFixtures`、QuizBuks 同步后改用夹具）**
+
+| # | 决定 | 实施 |
+|---|---|---|
+| 17c-1 | 测试夹具 `SealedColumnsHistory` | runtime `testFixtures`：`platform(db)` / `application(db, 位置)` 逐版本执行迁移（Flyway `afterEachMigrate` 回调，一次执行），记下只追加表（判定同封存，封存自己的表除外）的列名与类型（含长度与小数位）；`check()` 给出不见了的列与表；`neverReleased(版本, 理由)` 只排除从未单独发布的版本，理由必填 |
+| 17c-2 | 平台自己的测试 | `app` 的 `SealedColumnsHistoryIT`：平台 `db/jabiz` 与示范应用的迁移都没有违规（风险中担心的历史违规不存在）；另以 `it/sealed-history/*` 的迁移演示改名、删列、改小数位、删表都报告，加列与普通表的改动不报告 |
+| 17c-3 | 启动检查 | `IntegrityChecks`（类别 `INTEGRITY`）比较 `IntegrityStore.sealedColumns`（各块记下的列与最早的块）与 `currentColumns`，封存过的列或表不在了即警告，写明列、块与修法 |
+| 17c-4 | 警告，不阻止启动 | 迁移已在检查之前执行，拒绝启动只会停机 |
+| 17c-5 | 读取成本 | 迁移 `V47__integrity_seal_columns_index.sql`：索引 `(table_name, columns, seal_no)`，跳跃查询只读不同的清单；100 万行约 2 毫秒（全表扫描约 240 毫秒），写入 21 §2.3 |
+| 17c-6 | 文档 | 21 §2.1、§2.3，D58，指南 `new-business-object.md`，根 `CLAUDE.md` 审计一条 |
+
+**测试**：`SealedColumnsHistoryIT`（6 例）、`SealedColumnsCheckIT`（改名、删列、删表的警告与改回后消失；跳跃查询与全表 `DISTINCT` 结果一致、经索引）、`IntegrityIT` 不变。
+
+**之后**：同步到 `1.3/quizbuks` 后，QuizBuks 的 `SealedColumnsMigrationIT` 改用夹具（保留 V29 的 `neverReleased`）。
+
+### 17b 凭外部平台签发的令牌登录、按入口放行内嵌（已确认 2026-10-27，已完成 #257，决策 D59；审查修正见 17e）
+
+**缘由**：商店平台（Shopify）的内嵌后台由平台后台以 iframe 打开，页面经平台的脚本取得**会话令牌**（HS256 的 JWT，以应用密钥签名，约 1 分钟有效，
+`iss` = `https://<店铺>/admin`、`dest` = `https://<店铺>`、`aud` = 应用的 API key、`sub` = 店员编号）。平台现在只有密码、邮件链接与 OIDC 三种登录，
+SPA 的 CSP 固定为 `frame-ancestors 'none'`，外部服务只按精确主机放行；这三点都挡住内嵌应用。原定 17b 的"应用代理与店面限流"顺延为 17d（需求方 2026-10-27 同意）。
+
+**决定（需求方 2026-10-27 确认）**
+
+| # | 决定 |
+|---|---|
+| 17b-1 | 新的登录方式**外部签名令牌**：入口 `jabiz.security.entries.<名>.external-token`（提供方名），提供方 `jabiz.security.external-tokens.<名>`：签名密钥（只取自环境变量，至少 32 字节）、`audience`、签发方形式（`https://{tenant}/admin`，`tenant` 须匹配提供方的 `tenant-pattern`，如 `[a-z0-9][a-z0-9-]*\.myshopify\.com`）、`dest` 形式、时钟容差（缺省 10 秒，至多 60 秒）。接口 `POST /api/auth/external-token`：HS256 验签（常量时间）、`exp` / `nbf`、`aud`、`iss` 与 `dest` 指向同一个租户、`jti` 只用一次；通过后签发平台自己的令牌。写登录记录的流程、`SignInGuard`、D47 的限流照常 |
+| 17b-2 | **身份 = 租户中的一个人**：外部主体 `(提供方, 租户, sub)` 经 `SecUserIdentity` 关联一个平台用户；入口允许注册时首次登录自动开户（无邮箱、无密码，角色只取入口接受的缺省角色）。同一个人在两个租户是两个用户。登录记录不另加租户列（实施时改：会话记下所用的身份，身份的主体即租户与人，D59 第 3 条） |
+| 17b-3 | 平台步骤 **`VerifyExternalToken.of(提供方, ctx -> 令牌, 键)`**：应用的流程以它核对店员递来的会话令牌（同样的验签与声明，并要求令牌的主体就是操作人），结果（租户、sub）放进上下文；不消耗 `jti`（同一令牌可在登录后再用于一次业务调用）。规则在 core（`ExternalTokenRules`：HS256 与声明，纯计算），JSON 由 runtime 解析 |
+| 17b-4 | 外部服务的 **`allowed-host-patterns`**：只允许"一个标签 + 固定后缀"（`*.myshopify.com`），照旧拒绝内网地址（实施时改：模式写在 `allowed-hosts` 中；平台原本就不按解析出的地址拒绝内网，D59 第 5 条） |
+| 17b-5 | SPA 的 **`embedding`**（实施为 `embedding: <提供方名>`）：`frame-ancestors-from-tenant`（提供方名）时，页面响应按请求的租户参数（`shop`，同样的形式）写 `frame-ancestors https://{tenant} <提供方的后台地址>`；参数不合格时仍是 `'none'`。不开 CORS、不用 Cookie |
+| 17b-6 | 示范与文档：`app` 的示范入口与 SPA 路径（不提具体应用）、决策 D59、设计 10 与 17、ROADMAP |
+
+**不做**：登录时交换外部平台的访问令牌（需求方：必须时才交换，由应用的流程以外部服务调用）；店员的角色细分（应用的成员关系决定）。
+
+### 17d 应用代理入口与店面限流（已确认 2026-10-27，已实施，决策 D60）
+
+**缘由**：商店应用的店面组件（QuizBuks S2）跑在商户的店铺页面上，顾客匿名；店面的请求经商店平台转发（`/apps/...`）并在查询中签名。平台没有"验签之后同步运行流程"的入口。
+原在 17a、17b 的"公开接口的限流"一并在此（需求方 2026-10-27 确认计划，按默认建议）。
+
+| # | 内容 |
+|---|---|
+| 17d-1 | 配置 `jabiz.app-proxies.<名>`：密钥（只取自环境变量，可写两个，同 17e 的占位符检查）、租户参数与形式、顾客与访客键参数、时间窗口（缺省 90 秒，与 Shopify 自己的库相同，至多 10 分钟）；启动时一次报告全部问题 |
+| 17d-2 | 接口 `GET|POST /api/proxy/{名}/{流程}`：入口过滤器挡掉未知代理（404）与其他方法（405）；验签（核心 `AppProxySignature`，以 Shopify 的库 @shopify/shopify-api 15.0.1 的算法交叉核对）、时间、租户与顾客，一切不符 401 `APP_PROXY_REFUSED`，不说明原因；以 `AppProxyCaller` 运行，答复即输出，不缓存 |
+| 17d-3 | 流程用途 `appProxy(名)`（`ProcessAccess.APP_PROXY`）：只经该代理，不经流程接口与子流程；权限 `app-proxy.<名>` 由声明带上；不能要求二次验证、已验证邮箱或替代权限 |
+| 17d-4 | 限流 `per-tenant`、`per-visitor`（`jabiz.process.rate-limits`），只用于代理流程；超限 429 |
+| 17d-5 | 观测 `jabiz.app_proxy.refused`（标签代理名与原因）；操作记录的操作人为代理身份 |
+| 17d-6 | 测试与文档：核心 `AppProxySignatureTest`（与 Shopify 的库同值、篡改、过期、格式）；`AppProxiesTest`（启动检查与绑定）；`ProcessAdmissionChecksTest`（代理的限流）；集成测试 `AppProxyIT`（签名的请求以代理调用者运行、旧密钥、`+` 与 `%2F` 的解码、带来的凭据不影响；各种不符一律 401 且流程未运行；别的代理、开放流程、未知流程、版本路径 404，PUT 405，流程接口 403；按访客与租户限流）；`ProcessAccessRulesTest`、`ProcessChecksTest`、`ProcessRateLimitsTest` 的代理分支；场景回放把代理流程的步骤当作入口；D60、10 §15.13、06 §8、07 §3 |
+
+**不做**：示范应用中的代理流程（只在测试中声明，示范没有店面）；按地址限流时识别商店平台转发的真实顾客地址（未在开发店铺上核实是否转发，见 10 §15.13）。
+
+### 17e 外部签名令牌的审查修正（已确认 2026-10-27，已实施，决策 D59）
+
+**缘由**：17b 合并后的代码审查发现三处安全问题与两处行为问题，核实属实（需求方 2026-10-27 同意按建议修正）。17c 已用于 D58，17d 留给应用代理与店面限流。
+
+| # | 问题 | 修正 |
+|---|---|---|
+| 17e-1 | 核对在令牌最后时刻（`exp` + 容差）之前、登记在之后时，登记前的清理会删掉第一次使用的记录，同一 `jti` 被接受两次 | `ExternalTokens.useOnce` 在最后时刻及之后即拒绝（`EXPIRED`）；清理只删过了最后时刻再加 60 秒（容差上限）的记录，各实例的时钟相差不超过它时都删不到仍可能被重放的记录 |
+| 17e-2 | `VerifyExternalToken` 的 403 说出了原因（签名、过期、不属于操作人），违反 10 §15.12 | 403 一律为 "External token refused"，原因只记日志 |
+| 17e-3 | 没有缺省值的占位符在环境变量缺失时原样留下，超过 32 个字符即被当作密钥 | 启动检查拒绝含 `${` 的密钥与 `audience`（"is its environment variable set?"）；文档与示范的示例改为带空缺省值 |
+| 17e-4 | 登录接口把服务器故障（数据库、繁忙）也答成 401 `LOGIN_FAILED` | 只有令牌与身份的拒绝是 401，服务器故障照常 5xx（客户端以新令牌重试）；守卫的拒绝与未验证的地址仍是 403。`OidcController` 有同样的写法，不在本阶段 |
+| 17e-5 | `destination-format` 带路径（如 `https://{tenant}/`）时内嵌静默失效 | 启动检查要求它是 https 源（`https://{tenant}`） |
+
+**测试**：`ExternalTokenProvidersTest`（占位符密钥经环境绑定后被拒、目的地须为源）；`ExternalTokenIT`（最后时刻前核对、之后登记的重放被拒且只留一条记录；
+各种拒绝的 403 说明相同；服务器故障为 5xx；守卫的拒绝仍是 403 `SIGN_IN_REFUSED`）。先写的测试在修正前全部失败。
+
+
+### 17f 单页应用公开路由的服务器端标题与预览信息、按公开模板生成 sitemap（2026-10-27 记录，**待开发**，未确认）
+
+**缘由**：需求方 2026-10-27 要做 QuizBuks 的公开问卷页面（`docs/quizbuks/plans/Q44-public-quiz-pages.md`，在 `1.3/quizbuks`）：
+不登录也能浏览正在进行的问卷，搜索引擎与社交网络能收录、能显示预览。单页应用的 `index.html` 是静态的（`SpaFallbackFilter` 对前缀下没有扩展名的路径都返回同一份），
+社交网络的预览抓取不执行脚本，看到的只有应用的固定标题；平台没有为单页应用的某条路由按数据给出 `<title>` 与 Open Graph 信息的办法，也不能按数据生成 `sitemap.xml`。
+需求方决定这件事整体放在线 1.3，先记录，以后开发（当时急着做上线演练）。开工前先写本阶段的计划与决策（新决策号接 1.3 当时的最后一个）、经确认后实施。
+
+**设想**（细节在计划中确定）：
+- 单页应用（`jabiz.web.spa[i]`）声明**公开路由**：路径模式（如 `/taker/p/{publicationId}`、`/taker/explore`）→ 一个**公开模板**（设计 15，`access: public`）与参数的对应 →
+  结果的列到 `<title>`、`<meta name="description">`、`og:title`、`og:description`、`og:image`、`og:url`、`<link rel="canonical">` 的映射；固定文案的路由可以不用模板、按请求语言给出。
+- 返回该路由的 `index.html` 时，服务器把这些值写进 `<head>` 的固定位置（HTML 转义、按长度截断），其余原样；模板没有结果（数据已不公开、不存在）或参数不合格时返回原样的 `index.html`
+  并加 `<meta name="robots" content="noindex">`；只写 `<head>`，不渲染页面内容，不引入模板引擎。
+- 同一机制按公开模板生成 `sitemap.xml`（列出公开路由的全部 URL，有条数上限、超过时分页成 sitemap 索引），可与静态站点（如 QuizBuks 的 `/biz/`）已有的 sitemap 合并或互相引用；可选的根 `robots.txt`。
+- 缓存随公开模板的 `cacheSeconds`；出错（模板超时等）时退回原样的 `index.html`，从不让页面打不开；观测标签只有路由名与结果（13、D16）。
+- 启动检查（`PlatformCheck`）：公开路由引用的模板必须是公开模板，参数与映射的列必须存在于其参数与结果中，路径模式不与其他单页应用或接口冲突。
+
+**测试**：插入位置、转义与截断、没有结果时 `noindex`、参数不合格、缓存、出错时退回原样、未声明的路由不变、sitemap 的上限与分页、启动检查；示范应用 `app` 中一条公开路由。
+
+**使用者**：QuizBuks Q44b（`/taker/p/<id>` 与 `/taker/explore` 的预览信息与 sitemap）。
+
+**17f 状态**：📝 待开发（2026-10-27 记录，计划未写、未确认）。
+
+### 17g 单页应用入口页的部署值（已确认 2026-10-27）
+
+**缘由**：被 Shopify 一类平台内嵌的前端要在入口页里给出它在那个平台上的应用 key（如 `<meta name="shopify-api-key">`，平台的脚本读它），只能在构建时写入。
+测试环境与正式环境是那个平台上的两个应用、两个 key，而部署只构建一个镜像、几处共用，正式就会拿到测试环境的 key。平台没有让入口页随部署取值的办法。
+
+| # | 内容 |
+|---|---|
+| 17g-1 | 配置 `jabiz.web.spa[i].index-values.<名>`（名为小写字母开头、至多 40 字符；值非空单行、至多 2000 字符），由 `JabizWebProperties` 与启动检查校验 |
+| 17g-2 | `SpaIndexes`：启动时从静态位置读入口页，把每个 `="{{jabiz:名}}"`（标签中双引号属性的完整值，不在 `script` / `style` 的内容中）换成 HTML 转义的值；其他写法、没有值的占位与读不出的入口页是启动错误（`WEB`，只报告不抛出），没用到的值、jar 中没有入口页是告警（照原样提供） |
+| 17g-3 | `SpaFallbackFilter`：有部署值的 SPA，客户端路由与直接请求入口页（Service Worker 预存它）都回渲染好的页面（与其他入口页相同的页面策略、`no-cache`；强 ETag，重新验证回 304）；文件与没有部署值的 SPA 不变 |
+| 17g-4 | 测试与文档：`SpaIndexesTest`（替换与转义、各种不允许的写法含脚本与样式、未闭合、值像占位、没有值与没用到、写法错的不再报没用到、读不出、jar 中没有、从第一个有它的静态位置读、配置校验、过滤器回页面、直接请求入口页、304 与 HEAD、文件照旧）；集成测试 `MultiSpaIT`（PWA 入口页带部署值，经完整的过滤链）；设计 17 §3.2、指南 `app-spa.md`、根 `CLAUDE.md` |
+
+**使用者**：被外部平台内嵌、入口页要给出应用 key 的应用前端。
+
+**17g 状态**：✅ 已实施。
+
+### 17h 文档发布到 GitHub Wiki（已确认 2026-10-28）
+
+**缘由**：需求方 2026-10-28 要求把文档自动同步到仓库的 GitHub Wiki（公开仓库，Wikis 已开启、首页已建）。文档分布在各线的平台与应用分支上，
+Wiki 只有一份；平台与应用各发布自己的一节，只发布最新的线。不改陈旧的 `main`，workflow 放在各自的线分支上（合并方向不变）。
+
+| # | 内容 |
+|---|---|
+| 17h-1 | `tools/wiki/sync.mjs`：按节写页面（节名 + 路径为页面名、重名即失败）、改写相对链接（文档 → Wiki 页面，其他文件 → GitHub，代码与占位不动）、每页注明来源、超过约 400 KB 的文档在标题前分页、节的目录页、`Home` 与 `_Sidebar` 中只替换本节的块 |
+| 17h-2 | `tools/wiki/publish.sh`：只有最新的线发布；克隆、同步、提交、推送，推送失败在新的 Wiki 上重做三次；Wiki 未开启或令牌无权时给出明确的错误 |
+| 17h-3 | `.github/workflows/wiki.yml`：推送到 `<线>/platform` 且改了 `docs/design`、`docs/guide`、`docs/perf`、`docs/ROADMAP.md` 或脚本时，或手动运行；`GITHUB_TOKEN`，可改用 secret `WIKI_TOKEN` |
+| 17h-4 | 测试 `tools/wiki/sync.test.mjs`（命名与重名、链接、代码与占位、标题、块、整节替换与删除、分页）与 `tools/test/wiki-publish.test.sh`（旧线不发布、工作分支拒绝、发布、没有变化不提交、推送被拒后重做），在 CI 的 `app-paths` 作业中运行；指南 `docs/guide/wiki.md`（含应用一节的写法） |
+
+**使用者**：平台文档；QuizBuks 在 `1.3/quizbuks` 上以自己的 workflow 发布 `docs/quizbuks/`（同步本阶段后另一个 PR）。
+
+**17h 状态**：✅ 已实施。
