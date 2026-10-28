@@ -63,6 +63,7 @@
 - [Q47 客户匹配（计划，2026-10-27 确认；Q47a 实现中）](QuizBuks-plans-Q47-audience)
 - [Q49 上架 Google Play 与 App Store（规划，2026-10-28，待确认）](QuizBuks-plans-Q49-mobile-apps)
 - [Q49b Android App（TWA）（2026-10-28 确认）](QuizBuks-plans-Q49b-android)
+- [Q49c iOS App（Capacitor）（2026-10-28 确认）](QuizBuks-plans-Q49c-ios)
 - [Q49d 上架资料（2026-10-28 确认）](QuizBuks-plans-Q49d-store)
 - [Q5 答题（后端，约 9–10 天）— 实施计划](QuizBuks-plans-Q5-answering)
 - [Q50 中国大陆只用网页与 PWA（2026-10-28 确认）](QuizBuks-plans-Q50-china-web)
