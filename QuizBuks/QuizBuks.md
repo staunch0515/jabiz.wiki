@@ -59,6 +59,7 @@
 - [Q39 普通商户的店员（到店领奖）（2026-10-27 确认）](QuizBuks-plans-Q39-sponsor-staff)
 - [Q4 发布（后端，5–6 天）— 实施计划](QuizBuks-plans-Q4-publishing)
 - [Q44 公开问卷页面（2026-10-27 记录，**待开发**，计划的其余决定待确认）](QuizBuks-plans-Q44-public-quiz-pages)
+- [Q47 客户匹配（计划，2026-10-27 确认；Q47a 实现中）](QuizBuks-plans-Q47-audience)
 - [Q5 答题（后端，约 9–10 天）— 实施计划](QuizBuks-plans-Q5-answering)
 - [Q6 充值与支付（后端，约 10–12 天，分 Q6a / Q6b）— 实施计划](QuizBuks-plans-Q6-payments)
 - [Q7 消息与内容：邮件通知、条款与帮助、站内信与公告（计划，2026-10-18 确认）](QuizBuks-plans-Q7-messages-legal)
