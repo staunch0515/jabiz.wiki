@@ -7,3 +7,9 @@
 
 分支 `1.3/platform`，共 33 页。
 <!-- /wiki-section:Platform -->
+
+<!-- wiki-section:QuizBuks -->
+## [QuizBuks](QuizBuks)
+
+分支 `1.3/quizbuks`，共 65 页。
+<!-- /wiki-section:QuizBuks -->
