@@ -91,6 +91,11 @@
 
 ## store
 
+- [App Store listing (English)](QuizBuks-store-appstore-listing.en)
+- [App Store の掲載情報（日本語）](QuizBuks-store-appstore-listing.ja)
+- [App Store 商店信息（中文）](QuizBuks-store-appstore-listing.zh)
+- [App Store 的 App 隐私（隐私标签）（Q49d-2）](QuizBuks-store-appstore-privacy)
+- [App Store 的年龄分级与审核说明（Q49d-2）](QuizBuks-store-appstore-review)
 - [Google Play 内容分级与目标受众（Q49d-1）](QuizBuks-store-play-content-rating)
 - [Google Play 数据安全表（Q49d-1）](QuizBuks-store-play-data-safety)
 - [Google Play store listing (English)](QuizBuks-store-play-listing.en)
