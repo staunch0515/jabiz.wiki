@@ -61,7 +61,7 @@
 - [Q40 答题者与商户用 Facebook、LINE 注册与登录（2026-10-27）](QuizBuks-plans-Q40-social-sign-in)
 - [Q44 公开问卷页面（2026-10-27 记录，**待开发**，计划的其余决定待确认）](QuizBuks-plans-Q44-public-quiz-pages)
 - [Q47 客户匹配（计划，2026-10-27 确认；Q47a 实现中）](QuizBuks-plans-Q47-audience)
-- [Q48 运营商（代理商）与 AI 获客（计划，2026-10-28，待确认）](QuizBuks-plans-Q48-operators)
+- [Q48 运营商（代理商）与 AI 获客（计划，2026-10-28；需求方 2026-10-29 确认 §6）](QuizBuks-plans-Q48-operators)
 - [Q49 上架 Google Play 与 App Store（规划，2026-10-28，待确认）](QuizBuks-plans-Q49-mobile-apps)
 - [Q49b Android App（TWA）（2026-10-28 确认）](QuizBuks-plans-Q49b-android)
 - [Q49c iOS App（Capacitor）（2026-10-28 确认）](QuizBuks-plans-Q49c-ios)
