@@ -75,6 +75,7 @@
 - [Q55–Q60 安排（2026-10-30 需求方确认）](QuizBuks-plans-Q55-Q60-overview)
 - [Q55a 维护页（2026-10-30）](QuizBuks-plans-Q55-maintenance-page)
 - [Q56 答题者的账户页改为菜单（2026-10-30）](QuizBuks-plans-Q56-account-menu)
+- [Q57 音效与开关（2026-10-30）](QuizBuks-plans-Q57-sound)
 - [Q6 充值与支付（后端，约 10–12 天，分 Q6a / Q6b）— 实施计划](QuizBuks-plans-Q6-payments)
 - [Q7 消息与内容：邮件通知、条款与帮助、站内信与公告（计划，2026-10-18 确认）](QuizBuks-plans-Q7-messages-legal)
 - [Q8 AI：生成题目与封面、人工校对、用量（计划，2026-10-18 确认）](QuizBuks-plans-Q8-ai)
