@@ -69,6 +69,7 @@
 - [Q5 答题（后端，约 9–10 天）— 实施计划](QuizBuks-plans-Q5-answering)
 - [Q50 中国大陆只用网页与 PWA（2026-10-28 确认）](QuizBuks-plans-Q50-china-web)
 - [Q51 公开的版本管理（2026-10-29 确认）](QuizBuks-plans-Q51-publication-versions)
+- [Q52 App 内扫码（2026-10-30 确认，已实施）](QuizBuks-plans-Q52-scan)
 - [Q6 充值与支付（后端，约 10–12 天，分 Q6a / Q6b）— 实施计划](QuizBuks-plans-Q6-payments)
 - [Q7 消息与内容：邮件通知、条款与帮助、站内信与公告（计划，2026-10-18 确认）](QuizBuks-plans-Q7-messages-legal)
 - [Q8 AI：生成题目与封面、人工校对、用量（计划，2026-10-18 确认）](QuizBuks-plans-Q8-ai)
