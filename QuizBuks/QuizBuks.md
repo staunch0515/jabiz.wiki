@@ -72,6 +72,8 @@
 - [Q52 App 内扫码（2026-10-30 确认，已实施）](QuizBuks-plans-Q52-scan)
 - [Q53 管理后台与运营商后台：排序、查询与精致化（2026-10-29）](QuizBuks-plans-Q53-admin-polish)
 - [Q54 品牌档案（2026-10-29）](QuizBuks-plans-Q54-brand-profile)
+- [Q55–Q60 安排（2026-10-30 需求方确认）](QuizBuks-plans-Q55-Q60-overview)
+- [Q55a 维护页（2026-10-30）](QuizBuks-plans-Q55-maintenance-page)
 - [Q6 充值与支付（后端，约 10–12 天，分 Q6a / Q6b）— 实施计划](QuizBuks-plans-Q6-payments)
 - [Q7 消息与内容：邮件通知、条款与帮助、站内信与公告（计划，2026-10-18 确认）](QuizBuks-plans-Q7-messages-legal)
 - [Q8 AI：生成题目与封面、人工校对、用量（计划，2026-10-18 确认）](QuizBuks-plans-Q8-ai)
