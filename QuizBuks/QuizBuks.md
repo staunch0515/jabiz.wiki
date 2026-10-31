@@ -86,6 +86,7 @@
 - [Q63 答题者首页：视频网站式的信息流（2026-10-31）](QuizBuks-plans-Q63-home-video-feed)
 - [Q64 首页打磨](QuizBuks-plans-Q64-home-polish)
 - [Q65-start-and-profile](QuizBuks-plans-Q65-start-and-profile)
+- [Q66 首页卡片、开始页的声音与答题记录](QuizBuks-plans-Q66-polish)
 - [Q7 消息与内容：邮件通知、条款与帮助、站内信与公告（计划，2026-10-18 确认）](QuizBuks-plans-Q7-messages-legal)
 - [Q8 AI：生成题目与封面、人工校对、用量（计划，2026-10-18 确认）](QuizBuks-plans-Q8-ai)
 - [Q9a 管理员后台扩展：审核与用户汇总 — 实施计划与记录](QuizBuks-plans-Q9a-admin-extension)
