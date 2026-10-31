@@ -79,6 +79,7 @@
 - [Q58 答题者的 Kudos 按奖励方式分类（2026-10-30）](QuizBuks-plans-Q58-kudos-by-method)
 - [Q59 语言（2026-10-30）](QuizBuks-plans-Q59-languages)
 - [Q6 充值与支付（后端，约 10–12 天，分 Q6a / Q6b）— 实施计划](QuizBuks-plans-Q6-payments)
+- [Q61 产品名与点数名按语言（2026-10-31）](QuizBuks-plans-Q61-local-names)
 - [Q7 消息与内容：邮件通知、条款与帮助、站内信与公告（计划，2026-10-18 确认）](QuizBuks-plans-Q7-messages-legal)
 - [Q8 AI：生成题目与封面、人工校对、用量（计划，2026-10-18 确认）](QuizBuks-plans-Q8-ai)
 - [Q9a 管理员后台扩展：审核与用户汇总 — 实施计划与记录](QuizBuks-plans-Q9a-admin-extension)
