@@ -82,6 +82,7 @@
 - [Q6 充值与支付（后端，约 10–12 天，分 Q6a / Q6b）— 实施计划](QuizBuks-plans-Q6-payments)
 - [Q60 商户主页（2026-10-31）](QuizBuks-plans-Q60-sponsor-page)
 - [Q61 产品名与点数名按语言（2026-10-31）](QuizBuks-plans-Q61-local-names)
+- [Q62 答题者页面的顶栏菜单与"我的学分"（2026-10-31）](QuizBuks-plans-Q62-taker-header-my-kudos)
 - [Q7 消息与内容：邮件通知、条款与帮助、站内信与公告（计划，2026-10-18 确认）](QuizBuks-plans-Q7-messages-legal)
 - [Q8 AI：生成题目与封面、人工校对、用量（计划，2026-10-18 确认）](QuizBuks-plans-Q8-ai)
 - [Q9a 管理员后台扩展：审核与用户汇总 — 实施计划与记录](QuizBuks-plans-Q9a-admin-extension)
