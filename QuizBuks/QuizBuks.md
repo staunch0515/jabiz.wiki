@@ -7,6 +7,7 @@
 - [QuizBuks 需求分析](QuizBuks-01-requirements-analysis)
 - [QuizBuks 设计](QuizBuks-02-design)
 - [QuizBuks 开发计划](QuizBuks-03-plan)
+- [QuizBuks 产品方向整理（2026-11-01 的讨论）](QuizBuks-04-product-direction)
 - [QuizBuks — 上线检查清单（Q10d）](QuizBuks-launch-checklist)
 - [QuizBuks — 生产运维手册（Q10d）](QuizBuks-operations)
 - [QuizBuks — Stripe 测试模式全流程（Q10c 手册）](QuizBuks-stripe-test-mode)
