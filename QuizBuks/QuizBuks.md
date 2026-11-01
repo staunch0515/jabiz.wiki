@@ -93,6 +93,7 @@
 - [Q70 推荐广告、推荐资格与认证题的门槛（计划，2026-11-01；第三稿，需求方确认，开发中）](QuizBuks-plans-Q70-referrals-and-rounds)
 - [Q71 答题者账号的删除与个人信息抹除（2026-11-01）](QuizBuks-plans-Q71-taker-erasure)
 - [Q72 商户账号的删除与个人信息抹除（2026-10-31；原编号 Q70，与推荐广告 Q70 同时取号，2026-11-01 改为 Q72）](QuizBuks-plans-Q72-sponsor-erasure)
+- [Q73 内容的多语言（2026-11-01，第一稿，待确认）](QuizBuks-plans-Q73-content-languages)
 - [Q8 AI：生成题目与封面、人工校对、用量（计划，2026-10-18 确认）](QuizBuks-plans-Q8-ai)
 - [Q9a 管理员后台扩展：审核与用户汇总 — 实施计划与记录](QuizBuks-plans-Q9a-admin-extension)
 - [Q9b 商家交易明细、汇总与导出（M-50 – M-52）— 实施计划与记录](QuizBuks-plans-Q9b-sponsor-transactions)
