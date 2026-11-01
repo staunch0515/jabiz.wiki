@@ -14,6 +14,9 @@
 ## legal
 
 - [QuizBuks — 法律文本的草稿](QuizBuks-legal-README)
+- [Official rules of reward campaigns](QuizBuks-legal-contest-rules.en)
+- [懸賞キャンペーンの規約](QuizBuks-legal-contest-rules.ja)
+- [有奖活动规则](QuizBuks-legal-contest-rules.zh)
 - [privacy-policy.en](QuizBuks-legal-privacy-policy.en)
 - [privacy-policy.ja](QuizBuks-legal-privacy-policy.ja)
 - [privacy-policy.zh](QuizBuks-legal-privacy-policy.zh)
@@ -64,6 +67,7 @@
 - [Q48 运营商（代理商）与 AI 获客（计划，2026-10-28；需求方 2026-10-29 确认 §6）](QuizBuks-plans-Q48-operators)
 - [Q48e 多个运营商互相隔离：剩余部分（计划，2026-10-31）](QuizBuks-plans-Q48e-operator-isolation)
 - [Q49 上架 Google Play 与 App Store（规划，2026-10-28，待确认）](QuizBuks-plans-Q49-mobile-apps)
+- [Q49a 有奖活动规则与举报入口（2026-11-01）](QuizBuks-plans-Q49a-contest-report)
 - [Q49b Android App（TWA）（2026-10-28 确认）](QuizBuks-plans-Q49b-android)
 - [Q49c iOS App（Capacitor）（2026-10-28 确认）](QuizBuks-plans-Q49c-ios)
 - [Q49d 上架资料（2026-10-28 确认）](QuizBuks-plans-Q49d-store)
