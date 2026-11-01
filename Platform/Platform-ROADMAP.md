@@ -1478,10 +1478,10 @@ e2e 对打包的应用（同 CI 的 `e2e` 作业，新的数据库）44 个用�
 **其余工作的顺序**（2026-10-13 确认）：
 - 前端线：15c-1 → 15c-2 → 15d。
 - 安全线：16g → 16f-1（自动开户、Google、本人关联、接管时删除关联）。
-- 16f-2（Apple）推后：暂无 Apple 开发者账号，用真实的 Services ID 核对后再做。
+- 16f-2（Apple）推后：暂无 Apple 开发者账号，用真实的 Services ID 核对后再做。→ 在 17j 实施（决策 D67）。
 
 **待办**
-- [ ] 16f-2（Apple 登录）：取得 Apple 开发者账号后，用真实的 Services ID 核对后实现。
+- [ ] 16f-2（Apple 登录）：取得 Apple 开发者账号后，用真实的 Services ID 核对后实现。→ 改为阶段 17j（决策 D67）。
 - [x] 后台账户安全页加 `<LinkedIdentities/>`：15c-2 合入后作为 `ACCOUNT_SECTIONS` 的一节 `identities`（会话之后，只在后台入口提供了身份提供方时显示），在 16f-1 的分支上完成。
 - [x] Reactor Netty 1.3.1 受 CVE-2026-47874 影响（HTTP/1.1 管道化导致内存耗尽，1.3.7 修复）；2026-10-13 决定暂不升级，16q 随 Spring Boot 4.0.8 升级。
 - [ ] 平台缺口（Q10b，16q 不做）：`sys_generated_file` 与 `sys_document_run` 不能声明 `RetentionPolicy`。二者只追加、本来就不能删，只是不出现在到期报表中（21 §3），不影响上线；以后补上。
