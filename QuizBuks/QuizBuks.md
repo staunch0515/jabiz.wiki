@@ -88,6 +88,7 @@
 - [Q65-start-and-profile](QuizBuks-plans-Q65-start-and-profile)
 - [Q66 首页卡片、开始页的声音与答题记录](QuizBuks-plans-Q66-polish)
 - [Q68 App 中的商户](QuizBuks-plans-Q68-sponsor-in-app)
+- [Q69 认证（"驾照"）：答题合格换来的身份，第一步"申请成为商户"（计划，2026-10-31；需求方 2026-10-31 确认，开发中）](QuizBuks-plans-Q69-certifications)
 - [Q7 消息与内容：邮件通知、条款与帮助、站内信与公告（计划，2026-10-18 确认）](QuizBuks-plans-Q7-messages-legal)
 - [Q8 AI：生成题目与封面、人工校对、用量（计划，2026-10-18 确认）](QuizBuks-plans-Q8-ai)
 - [Q9a 管理员后台扩展：审核与用户汇总 — 实施计划与记录](QuizBuks-plans-Q9a-admin-extension)
