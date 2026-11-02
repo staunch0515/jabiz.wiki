@@ -103,6 +103,7 @@
 - [Q74 店员的交付明细与统计（2026-11-01）](QuizBuks-plans-Q74-staff-handled)
 - [Q75 视频播放的校验："看完这个视频即可答题"真正要求看完（计划，2026-11-01；需求方 2026-11-01 确认并完成）](QuizBuks-plans-Q75-video-playback)
 - [Q76 发布的前置条件：科技树的第一步（计划，2026-11-02，待需求方确认）](QuizBuks-plans-Q76-prerequisites)
+- [Q77 答题者的认证页与可验证的证书（计划 2026-11-02，需求方同日确认）](QuizBuks-plans-Q77-certificates)
 - [Q78：商户的题目编辑页收短 + 店员菜单归入"设置"](QuizBuks-plans-Q78-editor-compact)
 - [Q79：商户中心——商户资料页的重组与布局](QuizBuks-plans-Q79-sponsor-hub)
 - [Q8 AI：生成题目与封面、人工校对、用量（计划，2026-10-18 确认）](QuizBuks-plans-Q8-ai)
