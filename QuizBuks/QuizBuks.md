@@ -101,6 +101,7 @@
 - [Q73 内容的多语言（2026-11-01，第一稿，待确认）](QuizBuks-plans-Q73-content-languages)
 - [Q74 店员的交付明细与统计（2026-11-01）](QuizBuks-plans-Q74-staff-handled)
 - [Q75 视频播放的校验："看完这个视频即可答题"真正要求看完（计划，2026-11-01，待需求方确认）](QuizBuks-plans-Q75-video-playback)
+- [Q76 发布的前置条件：科技树的第一步（计划，2026-11-02，待需求方确认）](QuizBuks-plans-Q76-prerequisites)
 - [Q8 AI：生成题目与封面、人工校对、用量（计划，2026-10-18 确认）](QuizBuks-plans-Q8-ai)
 - [Q9a 管理员后台扩展：审核与用户汇总 — 实施计划与记录](QuizBuks-plans-Q9a-admin-extension)
 - [Q9b 商家交易明细、汇总与导出（M-50 – M-52）— 实施计划与记录](QuizBuks-plans-Q9b-sponsor-transactions)
