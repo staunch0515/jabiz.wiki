@@ -110,6 +110,7 @@
 - [Q80：商户后台的列表在手机上成卡片（接入平台 17zc）](QuizBuks-plans-Q80-list-cards)
 - [Q81 发布从题库抽题：每人随机 k 题（计划，2026-11-02，需求方已确认；已实现）](QuizBuks-plans-Q81-question-pick)
 - [Q82 答题者与商户的对话（计划，2026-11-02；需求方 2026-11-02 确认 §9 全部按建议）](QuizBuks-plans-Q82-conversations)
+- [Q85 科技树的画面：商户看客户点亮了什么，答题者看自己走到哪里（计划，2026-11-02，待需求方确认 §9）](QuizBuks-plans-Q85-tech-tree)
 - [Q9a 管理员后台扩展：审核与用户汇总 — 实施计划与记录](QuizBuks-plans-Q9a-admin-extension)
 - [Q9b 商家交易明细、汇总与导出（M-50 – M-52）— 实施计划与记录](QuizBuks-plans-Q9b-sponsor-transactions)
 - [Q9c 财务后台页面与月报（计划，2026-10-16 确认）](QuizBuks-plans-Q9c-admin-finance)
