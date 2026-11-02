@@ -106,6 +106,7 @@
 - [Q78：商户的题目编辑页收短 + 店员菜单归入"设置"](QuizBuks-plans-Q78-editor-compact)
 - [Q79：商户中心——商户资料页的重组与布局](QuizBuks-plans-Q79-sponsor-hub)
 - [Q8 AI：生成题目与封面、人工校对、用量（计划，2026-10-18 确认）](QuizBuks-plans-Q8-ai)
+- [Q80：商户后台的列表在手机上成卡片（接入平台 17zc）](QuizBuks-plans-Q80-list-cards)
 - [Q9a 管理员后台扩展：审核与用户汇总 — 实施计划与记录](QuizBuks-plans-Q9a-admin-extension)
 - [Q9b 商家交易明细、汇总与导出（M-50 – M-52）— 实施计划与记录](QuizBuks-plans-Q9b-sponsor-transactions)
 - [Q9c 财务后台页面与月报（计划，2026-10-16 确认）](QuizBuks-plans-Q9c-admin-finance)
