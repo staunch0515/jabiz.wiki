@@ -112,7 +112,7 @@
 - [Q82 答题者与商户的对话（计划，2026-11-02；需求方 2026-11-02 确认 §9 全部按建议）](QuizBuks-plans-Q82-conversations)
 - [Q85 科技树的画面：商户看客户点亮了什么，答题者看自己走到哪里（计划，2026-11-02，待需求方确认 §9）](QuizBuks-plans-Q85-tech-tree)
 - [Q86 协议答题、平台之树与"持有认证"作前置（计划，2026-11-03，待需求方确认 §9）](QuizBuks-plans-Q86-agreement-quiz-tree)
-- [Q87 商户的现金账户：钱先进现金账户，再换学分；平台费预付或后付由运营商定（计划，2026-11-03 第二稿，待需求方确认 §9）](QuizBuks-plans-Q87-fee-account)
+- [Q87 商户的现金账户与学分的来源：路都修好，开关交给管理人员（计划，2026-11-03 第三稿，待需求方确认 §10）](QuizBuks-plans-Q87-fee-account)
 - [Q9a 管理员后台扩展：审核与用户汇总 — 实施计划与记录](QuizBuks-plans-Q9a-admin-extension)
 - [Q9b 商家交易明细、汇总与导出（M-50 – M-52）— 实施计划与记录](QuizBuks-plans-Q9b-sponsor-transactions)
 - [Q9c 财务后台页面与月报（计划，2026-10-16 确认）](QuizBuks-plans-Q9c-admin-finance)
