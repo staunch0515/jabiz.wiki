@@ -114,7 +114,7 @@
 - [Q85 科技树的画面：商户看客户点亮了什么，答题者看自己走到哪里（计划，2026-11-02，待需求方确认 §9）](QuizBuks-plans-Q85-tech-tree)
 - [Q86 协议答题、平台之树与"持有认证"作前置（计划，2026-11-03；需求方确认，已实现，见 §10）](QuizBuks-plans-Q86-agreement-quiz-tree)
 - [Q87 商户的现金账户与学分的来源：路都修好，开关交给管理人员（计划，2026-11-03 第三稿，**需求方 2026-11-03 确认 §10 全部**）](QuizBuks-plans-Q87-fee-account)
-- [Q88 商户自己的认证、只给认证的发布与付学分答题（计划，2026-11-03；待需求方确认）](QuizBuks-plans-Q88-sponsor-certifications-entry-fee)
+- [Q88 商户自己的认证、只给认证的发布与付学分答题（计划，2026-11-03；需求方 2026-11-03 按建议确认 §9 全部七点）](QuizBuks-plans-Q88-sponsor-certifications-entry-fee)
 - [Q89 赞助权益：商户为答题者购买其他商户的商品、服务与数字产品（计划，2026-11-03；需求方同日确认 §9，开发中）](QuizBuks-plans-Q89-sponsored-benefits)
 - [Q9a 管理员后台扩展：审核与用户汇总 — 实施计划与记录](QuizBuks-plans-Q9a-admin-extension)
 - [Q9b 商家交易明细、汇总与导出（M-50 – M-52）— 实施计划与记录](QuizBuks-plans-Q9b-sponsor-transactions)
