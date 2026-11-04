@@ -19,6 +19,7 @@
 - [QuizBuks：2026-11-02 的八项需求——分析与规划](QuizBuks-05-console-requests)
 - [QuizBuks — 上线检查清单（Q10d）](QuizBuks-launch-checklist)
 - [QuizBuks — 生产运维手册（Q10d）](QuizBuks-operations)
+- [用其他 AI 工具生成 Quiz 文件：提示词模版](QuizBuks-quiz-file-prompts)
 - [QuizBuks — Stripe 测试模式全流程（Q10c 手册）](QuizBuks-stripe-test-mode)
 - [legal](QuizBuks#legal)
 - [perf](QuizBuks#perf)
