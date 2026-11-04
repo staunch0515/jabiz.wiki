@@ -36,7 +36,7 @@
 - [Q1 骨架（3–4 天）— 实施计划](QuizBuks-plans-Q1-skeleton)
 - [Q10 上线准备（计划，2026-10-16 确认）](QuizBuks-plans-Q10-launch)
 - [Q10a4 锁拆分：开始与完成各一把锁（计划，已确认）](QuizBuks-plans-Q10-lock-split)
-- [Q100 商户资料包：导入、导出与生成（计划，2026-11-05，待确认）](QuizBuks-plans-Q100-profile-package)
+- [Q100 商户资料包：导入、导出与生成（2026-11-05 需求方确认）](QuizBuks-plans-Q100-profile-package)
 - [Q10b 安全审查的修正（计划，2026-10-17 确认）](QuizBuks-plans-Q10b-security-fixes)
 - [Q12 调查问卷（计划，2026-10-22 确认）](QuizBuks-plans-Q12-survey)
 - [Q13 银行转账：充值与提现（计划，2026-10-22 确认）](QuizBuks-plans-Q13-bank-transfer)
