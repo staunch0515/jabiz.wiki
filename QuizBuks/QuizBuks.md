@@ -124,6 +124,7 @@
 - [Q94 首次上线的范围（冻结用）](QuizBuks-plans-Q94-first-launch)
 - [Q95 招商网站按首次上线更新（计划，2026-11-04 确认）](QuizBuks-plans-Q95-biz-refresh)
 - [Q96 AI 封面：插画、一张、按要求再生成（2026-11-05 需求方确认"开始"）](QuizBuks-plans-Q96-ai-cover-illustration)
+- [Q97 通行密钥（生物识别登录）在 QuizBuks 中开启（2026-11-05 需求方确认）](QuizBuks-plans-Q97-passkeys)
 - [Q9a 管理员后台扩展：审核与用户汇总 — 实施计划与记录](QuizBuks-plans-Q9a-admin-extension)
 - [Q9b 商家交易明细、汇总与导出（M-50 – M-52）— 实施计划与记录](QuizBuks-plans-Q9b-sponsor-transactions)
 - [Q9c 财务后台页面与月报（计划，2026-10-16 确认）](QuizBuks-plans-Q9c-admin-finance)
