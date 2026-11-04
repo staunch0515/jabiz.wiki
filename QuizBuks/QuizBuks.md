@@ -13,6 +13,7 @@
 - [QuizBuks — 生产运维手册（Q10d）](QuizBuks-operations)
 - [用其他 AI 工具生成 Quiz 文件：提示词模版](QuizBuks-quiz-file-prompts)
 - [QuizBuks — Stripe 测试模式全流程（Q10c 手册）](QuizBuks-stripe-test-mode)
+- [QuizBuks 使用中的问题与解决办法](QuizBuks-troubleshooting)
 
 ## legal
 
