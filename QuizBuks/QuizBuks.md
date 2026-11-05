@@ -44,6 +44,7 @@
 - [Q105 平台费 Kudos：赠送给发起方、只能用来付平台费（计划，2026-11-05 第三稿；需求方确认 §1）](QuizBuks-plans-Q105-fee-credit-grants)
 - [Q106 首页的竖屏短视频（照 YouTube）与"含境外视频的 Quiz 不给中国大陆的用户看"](QuizBuks-plans-Q106-shorts-and-china-videos)
 - [Q107 邮件模版的定制：文字与统一信纸（总部管理全平台）](QuizBuks-plans-Q107-mail-templates)
+- [Q108 发起方后台的导航与页面框架](QuizBuks-plans-Q108-console-layout)
 - [Q10b 安全审查的修正（计划，2026-10-17 确认）](QuizBuks-plans-Q10b-security-fixes)
 - [Q12 调查问卷（计划，2026-10-22 确认）](QuizBuks-plans-Q12-survey)
 - [Q13 银行转账：充值与提现（计划，2026-10-22 确认）](QuizBuks-plans-Q13-bank-transfer)
