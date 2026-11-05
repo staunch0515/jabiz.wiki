@@ -17,6 +17,7 @@
 - [QuizBuks 开发计划](QuizBuks-03-plan)
 - [QuizBuks 产品方向整理（2026-11-01 的讨论）](QuizBuks-04-product-direction)
 - [QuizBuks：2026-11-02 的八项需求——分析与规划](QuizBuks-05-console-requests)
+- [交给 Gemini 与 Dola 的任务（2026-11-05 起）](QuizBuks-external-ai-tasks)
 - [QuizBuks — 上线检查清单（Q10d）](QuizBuks-launch-checklist)
 - [QuizBuks — 生产运维手册（Q10d）](QuizBuks-operations)
 - [用其他 AI 工具生成 Quiz 文件：提示词模版](QuizBuks-quiz-file-prompts)
