@@ -40,7 +40,7 @@
 - [Q101 发布的配送费：按开始答题的人数、单价随奖励、运营商定价、按月结算（计划，2026-11-05；需求方 2026-11-05 确认 §1 全部）](QuizBuks-plans-Q101-publication-fee)
 - [Q103 发起方包：一个发起方的资料、Quiz 与发布，导出后导入到另一个账户（计划，2026-11-05；需求方确认 §1）](QuizBuks-plans-Q103-sponsor-package)
 - [Q104 从企业官网生成发起方的迷你网站（资料包与"认识我们"的 Quiz）](QuizBuks-plans-Q104-site-to-profile)
-- [Q105 平台费 Kudos：赠送给发起方、只能用来付平台费（计划，2026-11-05 第二稿；需求方确认 §1）](QuizBuks-plans-Q105-fee-credit-grants)
+- [Q105 平台费 Kudos：赠送给发起方、只能用来付平台费（计划，2026-11-05 第三稿；需求方确认 §1）](QuizBuks-plans-Q105-fee-credit-grants)
 - [Q10b 安全审查的修正（计划，2026-10-17 确认）](QuizBuks-plans-Q10b-security-fixes)
 - [Q12 调查问卷（计划，2026-10-22 确认）](QuizBuks-plans-Q12-survey)
 - [Q13 银行转账：充值与提现（计划，2026-10-22 确认）](QuizBuks-plans-Q13-bank-transfer)
