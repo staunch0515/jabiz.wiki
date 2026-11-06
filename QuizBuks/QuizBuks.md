@@ -49,6 +49,7 @@
 - [Q109 AI 问题解答（答题者与发起方）](QuizBuks-plans-Q109-ai-help)
 - [Q10b 安全审查的修正（计划，2026-10-17 确认）](QuizBuks-plans-Q10b-security-fixes)
 - [Q110 发起方的资源库](QuizBuks-plans-Q110-asset-library)
+- [Q111 为全世界的大规模使用做准备：关键技术的试验](QuizBuks-plans-Q111-global-scale)
 - [Q12 调查问卷（计划，2026-10-22 确认）](QuizBuks-plans-Q12-survey)
 - [Q13 银行转账：充值与提现（计划，2026-10-22 确认）](QuizBuks-plans-Q13-bank-transfer)
 - [Q14 后台：答题情况、Kudos 与立即转账](QuizBuks-plans-Q14-admin-payouts)
