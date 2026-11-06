@@ -135,6 +135,7 @@
 - [Q92 总体设计：全面运营商化、交易与资源、通用积木与知识结构图（设计，2026-11-04；待需求方审阅）](QuizBuks-plans-Q92-overall-design)
 - [Q92a 全面运营商化：平台运营商、Shopify 运营商、直营发起方、去掉"直营即总部"（细化计划，2026-11-04；需求方已确认 §11，待开发）](QuizBuks-plans-Q92a-operators-everywhere)
 - [Q94 首次上线的范围（冻结用）](QuizBuks-plans-Q94-first-launch)
+- [未实施设计的全面审查（2026-11-06）](QuizBuks-plans-Q94-review-2026-11-06)
 - [Q95 招商网站按首次上线更新（计划，2026-11-04 确认）](QuizBuks-plans-Q95-biz-refresh)
 - [Q96 AI 封面：插画、一张、按要求再生成（2026-11-05 需求方确认"开始"）](QuizBuks-plans-Q96-ai-cover-illustration)
 - [Q97 通行密钥（生物识别登录）在 QuizBuks 中开启（2026-11-05 需求方确认）](QuizBuks-plans-Q97-passkeys)
