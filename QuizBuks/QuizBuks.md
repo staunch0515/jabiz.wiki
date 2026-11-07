@@ -160,6 +160,7 @@
 - [F-F7 扫一扫的修复合并与确认：实施计划（S3）](QuizBuks-plans-impl-F-F7)
 - [F-F8 AI 获客的平台开关与受控变更列表：实施计划（S3）](QuizBuks-plans-impl-F-F8)
 - [F-F9 链接名中粘贴网址的提示：实施计划（S3）](QuizBuks-plans-impl-F-F9)
+- [F-S1 运营商化（非钱部分）：实施计划](QuizBuks-plans-impl-F-S1)
 
 ## shopify
 
