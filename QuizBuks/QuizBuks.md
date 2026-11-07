@@ -10,6 +10,8 @@
 - [QuizBuks 产品方向整理（2026-11-01 的讨论）](QuizBuks-04-product-direction)
 - [QuizBuks：2026-11-02 的八项需求——分析与规划](QuizBuks-05-console-requests)
 - [交给 Gemini 与 Dola 的任务（2026-11-05 起）](QuizBuks-external-ai-tasks)
+- [首次上线的开发安排（3 个会话）与平台基础的实施计划](QuizBuks-first-launch-dev-plan)
+- [首次上线的进度](QuizBuks-first-launch-progress)
 - [QuizBuks 首次上线规格（开发以此为准）](QuizBuks-first-launch-spec)
 - [QuizBuks — 上线检查清单（Q10d）](QuizBuks-launch-checklist)
 - [QuizBuks — 生产运维手册（Q10d）](QuizBuks-operations)
