@@ -36,6 +36,7 @@
 
 - [给应用加自己的后台页面（扩展）](Platform-guide-admin-extension)
 - [应用自有的前端与 PWA](Platform-guide-app-spa)
+- [密钥轮换手册（决策 D78）](Platform-guide-key-rotation)
 - [教程：新增一个业务对象](Platform-guide-new-business-object)
 - [jabiz 平台功能清单（供整理需求使用）](Platform-guide-platform-features)
 - [快速开始](Platform-guide-quickstart)

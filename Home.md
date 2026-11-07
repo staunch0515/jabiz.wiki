@@ -5,7 +5,7 @@
 <!-- wiki-section:Platform -->
 ## [平台](Platform)
 
-分支 `1.3/platform`，共 33 页。
+分支 `1.3/platform`，共 34 页。
 <!-- /wiki-section:Platform -->
 
 <!-- wiki-section:QuizBuks -->
