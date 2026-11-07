@@ -50,7 +50,7 @@
 - [Q10b 安全审查的修正（计划，2026-10-17 确认）](QuizBuks-plans-Q10b-security-fixes)
 - [Q110 发起方的资源库](QuizBuks-plans-Q110-asset-library)
 - [Q111 为全世界的大规模使用做准备：关键技术的试验](QuizBuks-plans-Q111-global-scale)
-- [Q112 竖视频推送与曝光费（娱乐板块）](QuizBuks-plans-Q112-video-push)
+- [Q112 视频的推送与曝光费、屏蔽系统与主题词](QuizBuks-plans-Q112-video-push)
 - [Q12 调查问卷（计划，2026-10-22 确认）](QuizBuks-plans-Q12-survey)
 - [Q13 银行转账：充值与提现（计划，2026-10-22 确认）](QuizBuks-plans-Q13-bank-transfer)
 - [Q14 后台：答题情况、Kudos 与立即转账](QuizBuks-plans-Q14-admin-payouts)
