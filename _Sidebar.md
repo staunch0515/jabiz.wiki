@@ -21,6 +21,7 @@
 - [首次上线的开发安排（3 个会话）与平台基础的实施计划](QuizBuks-first-launch-dev-plan)
 - [首次上线的进度](QuizBuks-first-launch-progress)
 - [QuizBuks 首次上线规格（开发以此为准）](QuizBuks-first-launch-spec)
+- [QuizBuks 三语词表](QuizBuks-glossary)
 - [QuizBuks — 上线检查清单（Q10d）](QuizBuks-launch-checklist)
 - [QuizBuks — 生产运维手册（Q10d）](QuizBuks-operations)
 - [用其他 AI 工具生成 Quiz 文件：提示词模版](QuizBuks-quiz-file-prompts)
