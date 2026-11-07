@@ -20,6 +20,10 @@
 - [QuizBuks — Stripe 测试模式全流程（Q10c 手册）](QuizBuks-stripe-test-mode)
 - [QuizBuks 使用中的问题与解决办法](QuizBuks-troubleshooting)
 
+## help
+
+- [帮助文案：发起方的资源库（F-C1）](QuizBuks-help-asset-library)
+
 ## legal
 
 - [QuizBuks — 法律文本的草稿](QuizBuks-legal-README)
