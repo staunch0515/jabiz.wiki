@@ -828,7 +828,6 @@ finance F1c 的压测（约 200 万个分录版本，`1.1/finance` 的 `docs/fin
 - [x] 现有全部检查照常通过（唯一性、引用、撤销、账本、示范与场景）。
 - [ ] finance 合并后在压测数据上：50 行过账 p95 ≤ 1 秒，一个月的科目查询 ≤ 2 秒（在 `1.1/finance` 上验收）。
 
-
 **要求（14i-b）**
 1. `frontend/tsconfig.extension.json` 解析 `react-router` 的类型（它只在 `exports` 中声明，按包目录的映射读不到）；应用扩展的 `tsconfig.json` 不再重复 `paths`。示范扩展用 `react-router` 的 `Link`。
 2. 登录后没有要返回的页面时落在扩展的 `home`（与根路径一致），而不是固定的 `/data`。
@@ -2486,7 +2485,6 @@ runtime `InboundEventExtractorTest`（6）、`InboundWebhookChecksTest`（4）�
 **将另行提议（平台全局，需用户决定，本阶段不实现）**：`internal()` 的流程默认拒绝系统身份以外的调用者。目前 `internal()` 只使流程不进目录，权限仍照常检查，
 因此每个内部流程（如 `INBOUND_RECEIVE`、`WEBHOOK_DELIVER`、示范的 `ORDER_RECORD_PAYMENT`）都要在自己的步骤中拒绝其他调用者。
 
-
 ### 16e 外部服务声明与异步外部作业（4.5–6 天，分 16e-1 / 16e-2 两个 PR）
 
 决策 D38。比阶段表的 3–4 天多 1.5–2 天：领取、租约、取消的并发正确性，用量记录，以及完成流程的回调都需要单独测试。
@@ -3049,7 +3047,6 @@ SELECT jabiz_protect_append_only('sys_job_item_failure');
   `accessProblems`，对逐项任务要求 `ProcessAccess.INTERNAL`（普通流程同样是错误，不是告警）；`ExecutionOptions` 同时有 `entry`（`atEntryOf`）与 `lockWait`；
   `ProcessExecutor` 先 `requireStartable`，再在事务中设置 `lock_timeout`。测试夹具的 `CallProcess.forEach` 对照流程 `IT_JOB_BATCH` 改为 `internal()`（16l 的调用检查要求），
   测试迁移改为 `V1011__it_job_items.sql`（16l 占 V1010）。
-
 
 ### 16h 账本维度接受身份与引用字段（0.5 天）
 
