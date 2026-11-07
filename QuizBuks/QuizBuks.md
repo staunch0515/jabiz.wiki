@@ -153,6 +153,7 @@
 - [Q9d 科目映射、汇总凭证与 CSV 导出、充值收据（计划，2026-10-16 确认）](QuizBuks-plans-Q9d-journal-receipts)
 - [Q9e 商家分析：仪表盘、漏斗、题目分析、趋势（计划，2026-10-18 确认）](QuizBuks-plans-Q9e-analytics)
 - [QP 页面（Q2、Q5、Q6 的前端，约 18.5 天 + 平台 1 天）— 实施计划](QuizBuks-plans-QP-pages)
+- [F-C1 发起方的资源库：实施计划（S3）](QuizBuks-plans-impl-F-C1)
 - [F-F5 全产品改名：实施计划（S3）](QuizBuks-plans-impl-F-F5)
 - [F-F7 扫一扫的修复合并与确认：实施计划（S3）](QuizBuks-plans-impl-F-F7)
 - [F-F8 AI 获客的平台开关与受控变更列表：实施计划（S3）](QuizBuks-plans-impl-F-F8)
