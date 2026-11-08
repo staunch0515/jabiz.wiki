@@ -180,6 +180,7 @@
 - [F-S11 含境外视频的发布：按 IP 拒绝中国大陆：实施计划](QuizBuks-plans-impl-F-S11)
 - [F-S2 实施计划：知识结构图——数据、版本与审核、条件、点亮（T1a）](QuizBuks-plans-impl-F-S2)
 - [压测程序：大题库与继续答题（实施计划，S1）](QuizBuks-plans-impl-loadtest-large-bank)
+- [邮件发送故障的跟进（实施计划，S1）](QuizBuks-plans-impl-mail-settings-check)
 
 ## security
 
