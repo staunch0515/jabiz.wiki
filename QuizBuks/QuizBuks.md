@@ -26,6 +26,7 @@
 ## help
 
 - [帮助文案：发起方的资源库（F-C1）](QuizBuks-help-asset-library)
+- [帮助文案：知识结构图（F-S2）](QuizBuks-help-knowledge-map)
 - [帮助文案：含境外视频的发布与中国大陆（F-S11）](QuizBuks-help-mainland-china)
 - [帮助文案：短视频（F-S10）](QuizBuks-help-shorts)
 - [帮助文案：资源占用与免费额度（F-C2）](QuizBuks-help-storage-usage)
