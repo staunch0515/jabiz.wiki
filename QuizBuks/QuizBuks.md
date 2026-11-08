@@ -24,6 +24,7 @@
 
 - [帮助文案：发起方的资源库（F-C1）](QuizBuks-help-asset-library)
 - [帮助文案：资源占用与免费额度（F-C2）](QuizBuks-help-storage-usage)
+- [帮助文案：你的运营商（F-S1b）](QuizBuks-help-your-operator)
 
 ## legal
 
