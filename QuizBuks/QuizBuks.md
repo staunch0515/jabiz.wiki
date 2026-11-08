@@ -173,6 +173,10 @@
 - [F-S1 运营商化（非钱部分）：实施计划](QuizBuks-plans-impl-F-S1)
 - [F-S11 含境外视频的发布：按 IP 拒绝中国大陆：实施计划](QuizBuks-plans-impl-F-S11)
 
+## security
+
+- [依赖与镜像的已知漏洞评估（首次上线）](QuizBuks-security-dependency-review)
+
 ## shopify
 
 - [QuizBuks × Shopify：总体方案（2026-10-26 讨论结论，开发在 1.3 线）](QuizBuks-shopify-00-overview)

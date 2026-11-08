@@ -31,6 +31,7 @@
 - [legal](QuizBuks#legal)
 - [perf](QuizBuks#perf)
 - [plans](QuizBuks#plans)
+- [security](QuizBuks#security)
 - [shopify](QuizBuks#shopify)
 - [store](QuizBuks#store)
 <!-- /wiki-section:QuizBuks -->
