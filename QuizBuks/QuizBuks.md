@@ -15,6 +15,7 @@
 - [QuizBuks 首次上线规格（开发以此为准）](QuizBuks-first-launch-spec)
 - [QuizBuks 三语词表](QuizBuks-glossary)
 - [QuizBuks — 上线检查清单（Q10d）](QuizBuks-launch-checklist)
+- [上线当天的平台步骤（值班的人照做）](QuizBuks-launch-day-platform-steps)
 - [QuizBuks — 生产运维手册（Q10d）](QuizBuks-operations)
 - [用其他 AI 工具生成 Quiz 文件：提示词模版](QuizBuks-quiz-file-prompts)
 - [QuizBuks — Stripe 测试模式全流程（Q10c 手册）](QuizBuks-stripe-test-mode)
