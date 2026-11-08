@@ -29,6 +29,7 @@
 - [帮助文案：含境外视频的发布与中国大陆（F-S11）](QuizBuks-help-mainland-china)
 - [帮助文案：短视频（F-S10）](QuizBuks-help-shorts)
 - [帮助文案：资源占用与免费额度（F-C2）](QuizBuks-help-storage-usage)
+- [帮助文案：主题词与"只看喜欢的主题"（F-S9）](QuizBuks-help-topics)
 - [帮助文案：你的运营商（F-S1b）](QuizBuks-help-your-operator)
 
 ## legal
@@ -181,6 +182,7 @@
 - [F-S10 竖屏短视频与竖屏模式：实施计划](QuizBuks-plans-impl-F-S10)
 - [F-S11 含境外视频的发布：按 IP 拒绝中国大陆：实施计划](QuizBuks-plans-impl-F-S11)
 - [F-S2 实施计划：知识结构图——数据、版本与审核、条件、点亮（T1a）](QuizBuks-plans-impl-F-S2)
+- [F-S9 主题词与"严格按喜欢的主题"：实施计划](QuizBuks-plans-impl-F-S9)
 - [压测程序：大题库与继续答题（实施计划，S1）](QuizBuks-plans-impl-loadtest-large-bank)
 - [邮件发送故障的跟进（实施计划，S1）](QuizBuks-plans-impl-mail-settings-check)
 
