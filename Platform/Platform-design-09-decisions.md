@@ -1,5 +1,7 @@
 > 自动生成，请勿在 Wiki 上编辑。来源：[`docs/design/09-decisions.md`](https://github.com/staunch0515/jabiz/blob/1.3/platform/docs/design/09-decisions.md)（分支 `1.3/platform`）。
 
+> 第 1 / 2 部分（文档过长，按章节分页）：**1** · [2](Platform-design-09-decisions-2)
+
 # 09 已确认的设计决策
 
 本文件记录**已经确认、具有约束力**的设计决策。实现必须遵守；如需改变，先在本文件新增一条决策（注明取代哪一条），
