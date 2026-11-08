@@ -23,6 +23,7 @@
 ## help
 
 - [帮助文案：发起方的资源库（F-C1）](QuizBuks-help-asset-library)
+- [帮助文案：含境外视频的发布与中国大陆（F-S11）](QuizBuks-help-mainland-china)
 - [帮助文案：资源占用与免费额度（F-C2）](QuizBuks-help-storage-usage)
 - [帮助文案：你的运营商（F-S1b）](QuizBuks-help-your-operator)
 
@@ -170,6 +171,7 @@
 - [F-F8 AI 获客的平台开关与受控变更列表：实施计划（S3）](QuizBuks-plans-impl-F-F8)
 - [F-F9 链接名中粘贴网址的提示：实施计划（S3）](QuizBuks-plans-impl-F-F9)
 - [F-S1 运营商化（非钱部分）：实施计划](QuizBuks-plans-impl-F-S1)
+- [F-S11 含境外视频的发布：按 IP 拒绝中国大陆：实施计划](QuizBuks-plans-impl-F-S11)
 
 ## shopify
 
