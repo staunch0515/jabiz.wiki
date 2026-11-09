@@ -27,6 +27,7 @@
 - [QuizBuks — 上线检查清单（Q10d）](QuizBuks-launch-checklist)
 - [上线当天的平台步骤（值班的人照做）](QuizBuks-launch-day-platform-steps)
 - [QuizBuks — 生产运维手册（Q10d）](QuizBuks-operations)
+- [用其他 AI 工具从企业官网生成资料包：提示词模版](QuizBuks-profile-package-prompts)
 - [用其他 AI 工具生成 Quiz 文件：提示词模版](QuizBuks-quiz-file-prompts)
 - [QuizBuks — Stripe 测试模式全流程（Q10c 手册）](QuizBuks-stripe-test-mode)
 - [QuizBuks 使用中的问题与解决办法](QuizBuks-troubleshooting)
