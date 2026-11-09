@@ -36,6 +36,7 @@
 - [帮助文案：短视频（F-S10）](QuizBuks-help-shorts)
 - [帮助文案：资源占用与免费额度（F-C2）](QuizBuks-help-storage-usage)
 - [帮助文案：主题词与"只看喜欢的主题"（F-S9）](QuizBuks-help-topics)
+- [帮助文案：共享视频的台账（F-S14）](QuizBuks-help-video-uses)
 - [帮助文案：你的运营商（F-S1b）](QuizBuks-help-your-operator)
 
 ## legal
@@ -191,6 +192,7 @@
 - [F-S11 含境外视频的发布：按 IP 拒绝中国大陆：实施计划](QuizBuks-plans-impl-F-S11)
 - [F-S12 视频共享（提供方与共享目录）：实施计划](QuizBuks-plans-impl-F-S12)
 - [F-S13 推送与曝光的计数：实施计划](QuizBuks-plans-impl-F-S13)
+- [F-S14 视频使用台账与双方统计：实施计划](QuizBuks-plans-impl-F-S14)
 - [F-S15 任意网址的视频：实施计划](QuizBuks-plans-impl-F-S15)
 - [F-S2 实施计划：知识结构图——数据、版本与审核、条件、点亮（T1a）](QuizBuks-plans-impl-F-S2)
 - [F-S2d 节点的三态与不可见：实施计划](QuizBuks-plans-impl-F-S2d)
