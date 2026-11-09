@@ -27,6 +27,7 @@
 
 - [帮助文案：任意网址的视频（F-S15）](QuizBuks-help-any-video)
 - [帮助文案：发起方的资源库（F-C1）](QuizBuks-help-asset-library)
+- [帮助文案：屏蔽与解除（F-S8）](QuizBuks-help-blocks)
 - [帮助文案：知识结构图（F-S2）](QuizBuks-help-knowledge-map)
 - [帮助文案：大题库与抽题（F-S6）](QuizBuks-help-large-banks)
 - [帮助文案：含境外视频的发布与中国大陆（F-S11）](QuizBuks-help-mainland-china)
@@ -192,6 +193,7 @@
 - [F-S2 实施计划：知识结构图——数据、版本与审核、条件、点亮（T1a）](QuizBuks-plans-impl-F-S2)
 - [F-S6 题库：千题、分页、搜索、分批导入（实施计划）](QuizBuks-plans-impl-F-S6)
 - [F-S7 抽题与题目乱序、难度（实施计划）](QuizBuks-plans-impl-F-S7)
+- [F-S8 屏蔽系统：实施计划](QuizBuks-plans-impl-F-S8)
 - [F-S9 主题词与"严格按喜欢的主题"：实施计划](QuizBuks-plans-impl-F-S9)
 - [压测程序：大题库与继续答题（实施计划，S1）](QuizBuks-plans-impl-loadtest-large-bank)
 - [邮件发送故障的跟进（实施计划，S1）](QuizBuks-plans-impl-mail-settings-check)
