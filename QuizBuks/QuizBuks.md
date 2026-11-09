@@ -28,6 +28,7 @@
 - [帮助文案：任意网址的视频（F-S15）](QuizBuks-help-any-video)
 - [帮助文案：发起方的资源库（F-C1）](QuizBuks-help-asset-library)
 - [帮助文案：知识结构图（F-S2）](QuizBuks-help-knowledge-map)
+- [帮助文案：大题库与抽题（F-S6）](QuizBuks-help-large-banks)
 - [帮助文案：含境外视频的发布与中国大陆（F-S11）](QuizBuks-help-mainland-china)
 - [帮助文案：共享视频（F-S12、F-C3）](QuizBuks-help-shared-videos)
 - [帮助文案：短视频（F-S10）](QuizBuks-help-shorts)
