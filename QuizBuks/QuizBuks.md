@@ -180,6 +180,7 @@
 - [F-C2 资源占用的计量、显示与提示：实施计划（S3）](QuizBuks-plans-impl-F-C2)
 - [F-C3 共享视频（资源库一侧）：实施计划](QuizBuks-plans-impl-F-C3)
 - [F-C5 给其他 AI 的资料包提示词模板：实施计划（S4）](QuizBuks-plans-impl-F-C5)
+- [F-C6 链接图片的下载：QuizBuks 一侧的接入（S4）](QuizBuks-plans-impl-F-C6)
 - [F-F13 第 2 条：`entry-fee.spec.ts` 直接触发入账任务（实施计划，S1）](QuizBuks-plans-impl-F-F13-entry-fee-job)
 - [F-F13 第 3 条：旧镜像的清理与磁盘告警（实施计划，S1）](QuizBuks-plans-impl-F-F13-images-disk)
 - [F-F13 上线的运维材料：实施计划（S3）](QuizBuks-plans-impl-F-F13-launch-ops)
