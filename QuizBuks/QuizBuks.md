@@ -47,6 +47,7 @@
 
 ## perf
 
+- [F-S6：千题题库的实测（2026-11-08）](QuizBuks-perf-F-S6-large-bank)
 - [Q10a 压测报告：单个热门发布的答题吞吐（2026-10-16）](QuizBuks-perf-Q10a-load-test)
 - [Q7c 收件箱徽标的查询（评审 H1，2026-10-18）](QuizBuks-perf-Q7c-inbox)
 - [Q9e1 分析任务的性能（2026-10-18）](QuizBuks-perf-Q9e-analytics)
@@ -188,6 +189,8 @@
 - [F-S12 视频共享（提供方与共享目录）：实施计划](QuizBuks-plans-impl-F-S12)
 - [F-S15 任意网址的视频：实施计划](QuizBuks-plans-impl-F-S15)
 - [F-S2 实施计划：知识结构图——数据、版本与审核、条件、点亮（T1a）](QuizBuks-plans-impl-F-S2)
+- [F-S6 题库：千题、分页、搜索、分批导入（实施计划）](QuizBuks-plans-impl-F-S6)
+- [F-S7 抽题与题目乱序、难度（实施计划）](QuizBuks-plans-impl-F-S7)
 - [F-S9 主题词与"严格按喜欢的主题"：实施计划](QuizBuks-plans-impl-F-S9)
 - [压测程序：大题库与继续答题（实施计划，S1）](QuizBuks-plans-impl-loadtest-large-bank)
 - [邮件发送故障的跟进（实施计划，S1）](QuizBuks-plans-impl-mail-settings-check)
