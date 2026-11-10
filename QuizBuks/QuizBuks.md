@@ -21,6 +21,7 @@
 - [QuizBuks — 生产运维手册（Q10d）](QuizBuks-operations)
 - [用其他 AI 工具从企业官网生成资料包：提示词模版](QuizBuks-profile-package-prompts)
 - [用其他 AI 工具生成 Quiz 文件：提示词模版](QuizBuks-quiz-file-prompts)
+- [staging 重新初始化与彩排步骤](QuizBuks-rehearsal-staging)
 - [QuizBuks — Stripe 测试模式全流程（Q10c 手册）](QuizBuks-stripe-test-mode)
 - [QuizBuks 使用中的问题与解决办法](QuizBuks-troubleshooting)
 - [答题点亮的平台功能：内容制作说明](QuizBuks-unlock-features)

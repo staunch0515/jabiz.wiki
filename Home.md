@@ -11,5 +11,5 @@
 <!-- wiki-section:QuizBuks -->
 ## [QuizBuks](QuizBuks)
 
-分支 `1.3/quizbuks`，共 217 页。
+分支 `1.3/quizbuks`，共 218 页。
 <!-- /wiki-section:QuizBuks -->
