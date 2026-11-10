@@ -31,6 +31,7 @@
 - [帮助文案：任意网址的视频（F-S15）](QuizBuks-help-any-video)
 - [帮助文案：发起方的资源库（F-C1）](QuizBuks-help-asset-library)
 - [帮助文案：屏蔽与解除（F-S8）](QuizBuks-help-blocks)
+- [帮助文案：企业实名认证（F-M3）](QuizBuks-help-company-verification)
 - [帮助文案：共享视频的曝光（F-S13）](QuizBuks-help-exposure)
 - [帮助文案：知识结构图（F-S2）](QuizBuks-help-knowledge-map)
 - [帮助文案：大题库与抽题（F-S6）](QuizBuks-help-large-banks)
