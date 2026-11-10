@@ -189,6 +189,7 @@
 - [F-F13 第 3 条：旧镜像的清理与磁盘告警（实施计划，S1）](QuizBuks-plans-impl-F-F13-images-disk)
 - [F-F13 上线的运维材料：实施计划（S3）](QuizBuks-plans-impl-F-F13-launch-ops)
 - [F-F14 密封字段的声明：实施计划（S3）](QuizBuks-plans-impl-F-F14-sealed-fields)
+- [F-F4 学者 App 的调整（Q108 §6、§6.1）：实施计划](QuizBuks-plans-impl-F-F4)
 - [F-F5 全产品改名：实施计划（S3）](QuizBuks-plans-impl-F-F5)
 - [F-F5b 不再用"后台"：实施计划（S3）](QuizBuks-plans-impl-F-F5b)
 - [F-F5c 日文的运营商统一为"運営パートナー"：实施计划（S3）](QuizBuks-plans-impl-F-F5c)
