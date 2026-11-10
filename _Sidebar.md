@@ -26,6 +26,7 @@
 - [QuizBuks 三语词表](QuizBuks-glossary)
 - [QuizBuks — 上线检查清单（Q10d）](QuizBuks-launch-checklist)
 - [上线当天的平台步骤（值班的人照做）](QuizBuks-launch-day-platform-steps)
+- [首次上线闭环：需求方走查清单（第 1–6 步）](QuizBuks-launch-loop-walkthrough)
 - [QuizBuks — 生产运维手册（Q10d）](QuizBuks-operations)
 - [用其他 AI 工具从企业官网生成资料包：提示词模版](QuizBuks-profile-package-prompts)
 - [用其他 AI 工具生成 Quiz 文件：提示词模版](QuizBuks-quiz-file-prompts)
