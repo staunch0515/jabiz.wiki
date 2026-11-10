@@ -213,6 +213,7 @@
 - [F-S2d 节点的三态与不可见：实施计划](QuizBuks-plans-impl-F-S2d)
 - [F-S3 实施计划：知识结构图的界面（T1b）](QuizBuks-plans-impl-F-S3)
 - [F-S4 实施计划：发起方在发起方页面答题点亮与好处](QuizBuks-plans-impl-F-S4)
+- [F-S5 实施计划：节点证书（T5 的最小部分）](QuizBuks-plans-impl-F-S5)
 - [F-S6 题库：千题、分页、搜索、分批导入（实施计划）](QuizBuks-plans-impl-F-S6)
 - [F-S7 抽题与题目乱序、难度（实施计划）](QuizBuks-plans-impl-F-S7)
 - [F-S8 屏蔽系统：实施计划](QuizBuks-plans-impl-F-S8)
