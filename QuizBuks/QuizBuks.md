@@ -202,6 +202,7 @@
 - [F-F13 第 2 条：`entry-fee.spec.ts` 直接触发入账任务（实施计划，S1）](QuizBuks-plans-impl-F-F13-entry-fee-job)
 - [F-F13 第 3 条：旧镜像的清理与磁盘告警（实施计划，S1）](QuizBuks-plans-impl-F-F13-images-disk)
 - [F-F13 上线的运维材料：实施计划（S3）](QuizBuks-plans-impl-F-F13-launch-ops)
+- [F-F14b 上线文档的整理：实施计划（S3）](QuizBuks-plans-impl-F-F14-checklist)
 - [F-F14 密封字段的声明：实施计划（S3）](QuizBuks-plans-impl-F-F14-sealed-fields)
 - [F-F3 发起方页面的区域、标签与迁移：实施计划](QuizBuks-plans-impl-F-F3)
 - [F-F4 学者 App 的调整（Q108 §6、§6.1）：实施计划](QuizBuks-plans-impl-F-F4)
