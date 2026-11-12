@@ -40,6 +40,7 @@
 - [帮助文案：发起方资料包（F-C5、F-C11b）](QuizBuks-help-profile-package)
 - [帮助文案：共享视频（F-S12、F-C3）](QuizBuks-help-shared-videos)
 - [帮助文案：短视频（F-S10）](QuizBuks-help-shorts)
+- [帮助文案：从官网生成资料与“认识我们”的 Quiz（F-C7）](QuizBuks-help-site-profile)
 - [帮助文案：发起方页面的菜单（F-F3）](QuizBuks-help-sponsor-areas)
 - [帮助文案：发起方包（F-C4）](QuizBuks-help-sponsor-package)
 - [帮助文案：资源占用与免费额度（F-C2）](QuizBuks-help-storage-usage)
