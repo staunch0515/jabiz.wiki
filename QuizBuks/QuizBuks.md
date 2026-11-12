@@ -190,6 +190,7 @@
 - [F-C4 发起方包（Q103，格式第 2 版）：实施计划](QuizBuks-plans-impl-F-C4)
 - [F-C5 给其他 AI 的资料包提示词模板：实施计划（S4）](QuizBuks-plans-impl-F-C5)
 - [F-C6 链接图片的下载：QuizBuks 一侧的接入（S4）](QuizBuks-plans-impl-F-C6)
+- [F-C8 邮件文字的定制：QuizBuks 一侧的接入（S4）](QuizBuks-plans-impl-F-C8)
 - [F-C9 统一信纸：QuizBuks 一侧的接入（S4）](QuizBuks-plans-impl-F-C9)
 - [F-F12 实施计划：闭环的 e2e 测试](QuizBuks-plans-impl-F-F12)
 - [F-F13 第 2 条：`entry-fee.spec.ts` 直接触发入账任务（实施计划，S1）](QuizBuks-plans-impl-F-F13-entry-fee-job)
