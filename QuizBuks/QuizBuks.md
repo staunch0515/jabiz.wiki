@@ -193,6 +193,7 @@
 - [F-C7 从官网生成资料包与"认识我们"的 Quiz：实施计划（S4，待总控批准）](QuizBuks-plans-impl-F-C7)
 - [F-C8 邮件文字的定制：QuizBuks 一侧的接入（S4）](QuizBuks-plans-impl-F-C8)
 - [F-C9 统一信纸：QuizBuks 一侧的接入（S4）](QuizBuks-plans-impl-F-C9)
+- [F-F10 实施计划：首次上线的资金开关](QuizBuks-plans-impl-F-F10)
 - [F-F12 实施计划：闭环的 e2e 测试](QuizBuks-plans-impl-F-F12)
 - [F-F13 第 2 条：`entry-fee.spec.ts` 直接触发入账任务（实施计划，S1）](QuizBuks-plans-impl-F-F13-entry-fee-job)
 - [F-F13 第 3 条：旧镜像的清理与磁盘告警（实施计划，S1）](QuizBuks-plans-impl-F-F13-images-disk)
