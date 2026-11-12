@@ -34,6 +34,7 @@
 - [帮助文案：屏蔽与解除（F-S8）](QuizBuks-help-blocks)
 - [帮助文案：企业实名认证（F-M3）](QuizBuks-help-company-verification)
 - [帮助文案：共享视频的曝光（F-S13）](QuizBuks-help-exposure)
+- [帮助文案：费用与平台费账户、学分即将开放（F-F10b）](QuizBuks-help-fee-account)
 - [帮助文案：知识结构图（F-S2）](QuizBuks-help-knowledge-map)
 - [帮助文案：大题库与抽题（F-S6）](QuizBuks-help-large-banks)
 - [帮助文案：含境外视频的发布与中国大陆（F-S11）](QuizBuks-help-mainland-china)
