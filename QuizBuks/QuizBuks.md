@@ -213,6 +213,7 @@
 - [F-F8 AI 获客的平台开关与受控变更列表：实施计划（S3）](QuizBuks-plans-impl-F-F8)
 - [F-F9 链接名中粘贴网址的提示：实施计划（S3）](QuizBuks-plans-impl-F-F9)
 - [F-M 钱（首次上线）：实施计划](QuizBuks-plans-impl-F-M)
+- [F-M14 月报分类、每日核对与告警：实施计划（S3，2026-11-13，已按 Fable 审查与总控的决定修订，待总控批准）](QuizBuks-plans-impl-F-M14)
 - [F-S1 运营商化（非钱部分）：实施计划](QuizBuks-plans-impl-F-S1)
 - [F-S10 竖屏短视频与竖屏模式：实施计划](QuizBuks-plans-impl-F-S10)
 - [F-S11 含境外视频的发布：按 IP 拒绝中国大陆：实施计划](QuizBuks-plans-impl-F-S11)
