@@ -229,6 +229,7 @@
 - [F-S7 抽题与题目乱序、难度（实施计划）](QuizBuks-plans-impl-F-S7)
 - [F-S8 屏蔽系统：实施计划](QuizBuks-plans-impl-F-S8)
 - [F-S9 主题词与"严格按喜欢的主题"：实施计划](QuizBuks-plans-impl-F-S9)
+- [F-ban-coverage：封禁检查覆盖全部由人发起的流程（实施计划）](QuizBuks-plans-impl-F-ban-coverage)
 - [压测程序：大题库与继续答题（实施计划，S1）](QuizBuks-plans-impl-loadtest-large-bank)
 - [邮件发送故障的跟进（实施计划，S1）](QuizBuks-plans-impl-mail-settings-check)
 
