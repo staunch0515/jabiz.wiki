@@ -222,7 +222,7 @@
 - [F-M14 月报分类、每日核对与告警：实施计划（S3，2026-11-13，已按 Fable 审查与总控的决定修订，待总控批准）](QuizBuks-plans-impl-F-M14)
 - [F-M15 封禁、注销与抹除：实施计划（2026-11-13，第二稿：已按 Fable 的审查与总控的决定修改，待总控批准）](QuizBuks-plans-impl-F-M15)
 - [F-M8 曝光费（钱的部分）：实施计划（草稿，待总控与需求方确认）](QuizBuks-plans-impl-F-M8)
-- [F-M9 发起方的 AI 额度与 AI 费：实施计划（S2，2026-11-12，草稿，已按审查与总控的决定修订（§12），待总控批准）](QuizBuks-plans-impl-F-M9)
+- [F-M9 发起方的 AI 额度与 AI 费：实施计划（S2，2026-11-12 起草；**已完成** 2026-11-15）](QuizBuks-plans-impl-F-M9)
 - [F-S1 运营商化（非钱部分）：实施计划](QuizBuks-plans-impl-F-S1)
 - [F-S10 竖屏短视频与竖屏模式：实施计划](QuizBuks-plans-impl-F-S10)
 - [F-S11 含境外视频的发布：按 IP 拒绝中国大陆：实施计划](QuizBuks-plans-impl-F-S11)
