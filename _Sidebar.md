@@ -34,6 +34,7 @@
 - [staging 重新初始化与彩排步骤](QuizBuks-rehearsal-staging)
 - [QuizBuks — Stripe 测试模式全流程（Q10c 手册）](QuizBuks-stripe-test-mode)
 - [QuizBuks 使用中的问题与解决办法](QuizBuks-troubleshooting)
+- [两个账号完成首发的初始化与日常运营](QuizBuks-two-account-setup)
 - [答题点亮的平台功能：内容制作说明](QuizBuks-unlock-features)
 - [help](QuizBuks#help)
 - [legal](QuizBuks#legal)
