@@ -31,11 +31,13 @@
 - [20 导入](Platform-design-20-imports)
 - [21 审计、防篡改与保留](Platform-design-21-audit-retention)
 - [22 单据：版式、确定性 PDF、签发存档与发送](Platform-design-22-documents)
+- [23 首发配置：一个配置文件，启动即完成首发初始化](Platform-design-23-first-launch)
 
 ## guide
 
 - [给应用加自己的后台页面（扩展）](Platform-guide-admin-extension)
 - [应用自有的前端与 PWA](Platform-guide-app-spa)
+- [首发配置：运维指南](Platform-guide-first-launch)
 - [密钥轮换手册（决策 D78）](Platform-guide-key-rotation)
 - [教程：新增一个业务对象](Platform-guide-new-business-object)
 - [jabiz 平台功能清单（供整理需求使用）](Platform-guide-platform-features)
