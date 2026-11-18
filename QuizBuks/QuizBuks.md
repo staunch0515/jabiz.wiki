@@ -217,6 +217,7 @@
 - [F-F7 扫一扫的修复合并与确认：实施计划（S3）](QuizBuks-plans-impl-F-F7)
 - [F-F8 AI 获客的平台开关与受控变更列表：实施计划（S3）](QuizBuks-plans-impl-F-F8)
 - [F-F9 链接名中粘贴网址的提示：实施计划（S3）](QuizBuks-plans-impl-F-F9)
+- [F-LAUNCH 首发配置：一个配置文件，启动即完成首发初始化：实施计划（S1，2026-11-18；第三稿：按 Fable 复审与需求方"出错即清库重来"的决定修改；待需求方确认）](QuizBuks-plans-impl-F-LAUNCH)
 - [F-M 钱（首次上线）：实施计划](QuizBuks-plans-impl-F-M)
 - [F-M10 帮助的 AI 与审核人的翻译核对由平台承担：用量独立、美元告警与核对（S2，2026-11-13，修订稿，待总控批准）](QuizBuks-plans-impl-F-M10)
 - [F-M12 运营商结算：不分成与扣回：实施计划（S2，2026-11-12，已按审查修订 2026-11-13）](QuizBuks-plans-impl-F-M12)
