@@ -29,6 +29,7 @@
 - [首次上线闭环：需求方走查清单（第 1–7 步）](QuizBuks-launch-loop-walkthrough)
 - [QuizBuks — 上线前需求方要做的事（一页摘要）](QuizBuks-launch-owner-summary)
 - [QuizBuks — 生产运维手册（Q10d）](QuizBuks-operations)
+- [受控参数填写示例（CONTROL_CHANGE_PROPOSE）](QuizBuks-param-samples)
 - [用其他 AI 工具从企业官网生成资料包：提示词模版](QuizBuks-profile-package-prompts)
 - [用其他 AI 工具生成 Quiz 文件：提示词模版](QuizBuks-quiz-file-prompts)
 - [staging 重新初始化与彩排步骤](QuizBuks-rehearsal-staging)
