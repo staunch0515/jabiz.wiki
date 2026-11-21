@@ -13,6 +13,7 @@
 - [从中国大陆访问的核对表（上线前，在当地照做）](QuizBuks-china-access-check)
 - [交给 Gemini 与 Dola 的任务（2026-11-05 起）](QuizBuks-external-ai-tasks)
 - [首次上线的开发安排（3 个会话）与平台基础的实施计划](QuizBuks-first-launch-dev-plan)
+- [首发配置：一页说明](QuizBuks-first-launch-guide)
 - [首次上线的进度](QuizBuks-first-launch-progress)
 - [QuizBuks 首次上线规格（开发以此为准）](QuizBuks-first-launch-spec)
 - [QuizBuks 三语词表](QuizBuks-glossary)
