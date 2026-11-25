@@ -52,7 +52,7 @@
 - [帮助文案：发起方页面的菜单（F-F3）](QuizBuks-help-sponsor-areas)
 - [帮助文案：发起方包（F-C4）](QuizBuks-help-sponsor-package)
 - [帮助文案：资源占用与免费额度（F-C2）](QuizBuks-help-storage-usage)
-- [帮助文案：学者 App 的底部菜单、"我的"与 Quiz 页的标签（F-F4）](QuizBuks-help-taker-app)
+- [帮助文案：学者 App 的底部菜单、"我的"与 Quiz 页的标签（F-F4；Q113a-2 起为底部四项、扫一扫按钮与侧边菜单）](QuizBuks-help-taker-app)
 - [帮助文案：主题词与"只看喜欢的主题"（F-S9）](QuizBuks-help-topics)
 - [帮助文案：共享视频的台账（F-S14）](QuizBuks-help-video-uses)
 - [帮助文案：你的运营商（F-S1b）](QuizBuks-help-your-operator)
