@@ -1,5 +1,7 @@
 > 自动生成，请勿在 Wiki 上编辑。来源：[`docs/quizbuks/operations.md`](https://github.com/staunch0515/jabiz/blob/1.3/quizbuks/docs/quizbuks/operations.md)（分支 `1.3/quizbuks`）。
 
+> 第 1 / 2 部分（文档过长，按章节分页）：**1** · [2](QuizBuks-operations-2)
+
 # QuizBuks — 生产运维手册（Q10d）
 
 `deploy/quizbuks/README.md` 讲镜像、compose 与各阶段部署后要做的事；本手册是生产环境的操作手册：密钥清单、数据库与备份、首次启动、切换到正式模式、监控、容量与常见故障。
@@ -1724,18 +1726,9 @@ FROM per_attempt WHERE calls > 0;
 - **升级**：迁移 V129（费用按运营商与月份、赠送额度付款按付款时间的两个索引，`CONCURRENTLY` 建、不挡写入，同 V127；建到一半失败留下的 INVALID 索引按 V129 的注释处理）；部署后不需要运行 `QB_SETUP`。
   - `OPERATOR_GIFT_CARRY_OPEN`（提示）：见上"合同结束"。
 
-## 8. 升级到线 1.3（S0 的迁移 V29、V30）
+### 7.61 学者的头像照片（Q114b）
 
-S0（`shopify/S0-publisher.md`）给发布、档位、卡片、会话、分析、现金 / 兑换 / 电子奖品与码池、邀请加上 `publisher_kind`（已有的行全部为 `SPONSOR`），并把普通表的 `sponsor_id` 列改名为 `publisher_id`。
-五张只追加表（发布、档位、现金、兑换、电子奖品的 `*_version`）由 V29 改名、V30 改回 `sponsor_id`：它们的行已被完整性封存，封存过的列不能改名（设计 21 §2.1，S0 §10）。
-迁移只有 DDL、不改写行，但旧 jar 不能在新表上运行、新 jar 不能在旧表上运行（一步到位，同 V10 的锁拆分），所以**停机升级**：
-
-1. 停止应用（`docker compose stop app` 或服务器的 `deploy-app.sh` 之前先停旧容器）。
-2. 确认 Outbox 已投递完：`SELECT count(*) FROM sys_outbox WHERE delivered_time IS NULL`（表名以平台 `db/jabiz` 为准）为 0。
-   事件 `qb.publication.status` 的载荷从 `sponsorId` 改为 `publisherKind` + `publisherId`：升级前未投递的这类事件，新版本的消费者读不到发布方，**什么也不做**（最坏丢一封发布状态的通知邮件，不影响数据）；钱包事件的载荷不变。
-3. 启动新 jar：Flyway 依次执行 V29 与 V30（**一起执行，不要停在 V29**：只停在 V29 时一旦封存运行，V30 之后这些块会报告被改）。V29 做 `ALTER TABLE … RENAME COLUMN`、`ADD COLUMN … DEFAULT 'SPONSOR'` 再 `DROP DEFAULT`、`CHECK`、索引改名、重建视图 `qb_publication_owner`；V30 把五张只追加表的列名改回。`qb_attempt` 很大时 `CHECK` 的校验扫一遍表，秒级。
-4. 升级后运行一次 `INTEGRITY_VERIFY`（或等每日的校验）：应当完好，升级前封存的行不报告 `MODIFIED`。
-5. 启动检查无新告警；待审核的发布照常（审批绑定的内容不含发布方）；平台管理系统「发布」列表多出"发布方类型"一列。
-6. 不需要再执行 `QB_SETUP`（没有新参数、新权限、新科目）。
-
-回滚：恢复升级前的备份（§2.3）并启动旧 jar；没有反向迁移。
+- **是什么**：学者在"编辑资料 → 更换头像"中可以用自己的照片（`QB_AVATAR_SET`，文件策略 `qb.taker-avatar`：JPEG / PNG ≤ 2 MB，平台重新编码、去掉 EXIF 与 GPS）。只有本人看得到；换下或移除的照片当即删除，删除账号后由平台的文件清扫删除（`docs/quizbuks/plans/impl/Q114.md`）。
+- **开关**：受控参数 `qb.avatar.photo.enabled`（缺省与首次上线都是 `false`，`QB_SETUP` 提出，另一位管理员发布）。**提到头像照片的隐私政策新版本（`docs/quizbuks/legal/` 第2条"学者"的个人资料一行）生效之后才打开**：一位管理员以 `CONTROL_CHANGE_PROPOSE` 提出 `true`，另一位发布。关着时"上传照片"不出现，服务器拒绝新选照片（422 `QB_AVATAR_PHOTO_DISABLED`）；已选的照片照常显示、可以移除，关掉不会删除它们。
+- **部署**：迁移 `V136` 给 `qb_taker_avatar` 加 `photo` 列并换检查约束；部署后运行一次 `QB_SETUP` 提出开关（另一位管理员发布 `false` 的提案即可）。没有任务、告警或核对项。
+- **学者说照片不见了**：多半是换了预设或首字（照片随即删除），或照片读不出来时页面改显示首字；平台管理系统的数据浏览 `QbTakerAvatar` 里看得到种类与文件编号，看不到照片本身。
