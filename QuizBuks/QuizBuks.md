@@ -94,6 +94,7 @@
 - [Q111 为全世界的大规模使用做准备：关键技术的试验](QuizBuks-plans-Q111-global-scale)
 - [Q112 视频的推送与曝光费、屏蔽系统与主题词](QuizBuks-plans-Q112-video-push)
 - [Q113 学者 App 界面定调（设计，2026-11-24；待需求方确认）](QuizBuks-plans-Q113-taker-ui-tone)
+- [Q114 学者端界面问题清单与处理](QuizBuks-plans-Q114-taker-ui-review)
 - [Q12 调查问卷（计划，2026-10-22 确认）](QuizBuks-plans-Q12-survey)
 - [Q13 银行转账：充值与提现（计划，2026-10-22 确认）](QuizBuks-plans-Q13-bank-transfer)
 - [Q14 后台：答题情况、Kudos 与立即转账](QuizBuks-plans-Q14-admin-payouts)
