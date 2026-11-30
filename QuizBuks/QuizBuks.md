@@ -249,6 +249,7 @@
 - [Q113 实施计划：学者 App 照 X 的布局与操作改版（2026-11-24；待需求方确认）](QuizBuks-plans-impl-Q113)
 - [Q114 实施计划：学者的头像（2026-11-27；需求方确认）](QuizBuks-plans-impl-Q114)
 - [Q116 实施计划：把 QuizBuks 后台的第一批页面描述出来，供 OneDesk 生成（2026-11-30；需求方确认）](QuizBuks-plans-impl-Q116)
+- [Q117 实施计划：QuizBuks 后台的第二批页面描述（2026-11-30；需求方确认）](QuizBuks-plans-impl-Q117)
 - [压测程序：大题库与继续答题（实施计划，S1）](QuizBuks-plans-impl-loadtest-large-bank)
 - [邮件发送故障的跟进（实施计划，S1）](QuizBuks-plans-impl-mail-settings-check)
 
