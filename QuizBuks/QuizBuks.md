@@ -256,6 +256,7 @@
 - [Q119a 实施记录：发起方页面的框架、首页与两个列表（2026-12-02）](QuizBuks-plans-impl-Q119a)
 - [Q119b 实施计划：知识问答编辑器、统一的语言切换与题目解析（2026-12-02；§5 需求方已确认，四条都照建议）](QuizBuks-plans-impl-Q119b)
 - [Q119c 实施计划：发布一页化、实况与预览（2026-12-02；§5 需求方已确认，四条都照建议）](QuizBuks-plans-impl-Q119c)
+- [Q119d 实施计划：自定义项目（2026-12-03；§5 需求方已确认，五条都照建议）](QuizBuks-plans-impl-Q119d)
 - [压测程序：大题库与继续答题（实施计划，S1）](QuizBuks-plans-impl-loadtest-large-bank)
 - [邮件发送故障的跟进（实施计划，S1）](QuizBuks-plans-impl-mail-settings-check)
 
