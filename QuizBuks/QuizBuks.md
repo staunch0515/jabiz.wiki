@@ -263,6 +263,7 @@
 - [Q120c 答案解析页（实施计划，待主会话批准）](QuizBuks-plans-impl-Q120c)
 - [Q120d 实施计划：视频流照原型（⑤ ⑤b ⑤c）（2026-12-03，待主会话批准）](QuizBuks-plans-impl-Q120d)
 - [Q121a 首页：实施计划](QuizBuks-plans-impl-Q121a)
+- [Q121b 开始答题页（② Main、②b MainLoading）实施计划](QuizBuks-plans-impl-Q121b)
 - [Q121c 答完页（实施计划，主会话 2026-12-03 批准）](QuizBuks-plans-impl-Q121c)
 - [Q121d 已答、奖品、通知：实施计划](QuizBuks-plans-impl-Q121d)
 - [QP2 学者页面：已确认画板与代码的差异（2026-12-03）](QuizBuks-plans-impl-QP2-board-gaps)
