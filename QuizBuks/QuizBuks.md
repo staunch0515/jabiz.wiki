@@ -24,6 +24,7 @@
 - [QuizBuks — 生产运维手册（Q10d）](QuizBuks-operations)
 - [受控参数填写示例（CONTROL_CHANGE_PROPOSE）](QuizBuks-param-samples)
 - [用其他 AI 工具从企业官网生成资料包：提示词模版](QuizBuks-profile-package-prompts)
+- [已确认的页面原型](QuizBuks-prototypes)
 - [用其他 AI 工具生成 Quiz 文件：提示词模版](QuizBuks-quiz-file-prompts)
 - [staging 重新初始化与彩排步骤](QuizBuks-rehearsal-staging)
 - [QuizBuks — Stripe 测试模式全流程（Q10c 手册）](QuizBuks-stripe-test-mode)
@@ -257,6 +258,8 @@
 - [Q119b 实施计划：知识问答编辑器、统一的语言切换与题目解析（2026-12-02；§5 需求方已确认，四条都照建议）](QuizBuks-plans-impl-Q119b)
 - [Q119c 实施计划：发布一页化、实况与预览（2026-12-02；§5 需求方已确认，四条都照建议）](QuizBuks-plans-impl-Q119c)
 - [Q119d 实施计划：自定义项目（2026-12-03；§5 需求方已确认，五条都照建议）](QuizBuks-plans-impl-Q119d)
+- [QP2 学者页面：已确认画板与代码的差异（2026-12-03）](QuizBuks-plans-impl-QP2-board-gaps)
+- [Q120 学者页面照原型开发：工作包与协调（主会话维护）](QuizBuks-plans-impl-QP2-packages)
 - [压测程序：大题库与继续答题（实施计划，S1）](QuizBuks-plans-impl-loadtest-large-bank)
 - [邮件发送故障的跟进（实施计划，S1）](QuizBuks-plans-impl-mail-settings-check)
 
