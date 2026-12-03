@@ -258,6 +258,7 @@
 - [Q119b 实施计划：知识问答编辑器、统一的语言切换与题目解析（2026-12-02；§5 需求方已确认，四条都照建议）](QuizBuks-plans-impl-Q119b)
 - [Q119c 实施计划：发布一页化、实况与预览（2026-12-02；§5 需求方已确认，四条都照建议）](QuizBuks-plans-impl-Q119c)
 - [Q119d 实施计划：自定义项目（2026-12-03；§5 需求方已确认，五条都照建议）](QuizBuks-plans-impl-Q119d)
+- [Q120a 框架：页头、灰色占位、空状态、往下滑自动加载（实施计划，待主会话批准）](QuizBuks-plans-impl-Q120a)
 - [QP2 学者页面：已确认画板与代码的差异（2026-12-03）](QuizBuks-plans-impl-QP2-board-gaps)
 - [Q120 学者页面照原型开发：工作包与协调（主会话维护）](QuizBuks-plans-impl-QP2-packages)
 - [压测程序：大题库与继续答题（实施计划，S1）](QuizBuks-plans-impl-loadtest-large-bank)
