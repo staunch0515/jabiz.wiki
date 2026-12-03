@@ -262,6 +262,7 @@
 - [Q120b 实施计划：答题 ⑧ Play、⑧b PlayGrid、⑧c PlaySubmit（2026-12-03）](QuizBuks-plans-impl-Q120b)
 - [Q120c 答案解析页（实施计划，待主会话批准）](QuizBuks-plans-impl-Q120c)
 - [Q120d 实施计划：视频流照原型（⑤ ⑤b ⑤c）（2026-12-03，待主会话批准）](QuizBuks-plans-impl-Q120d)
+- [Q121d 已答、奖品、通知：实施计划](QuizBuks-plans-impl-Q121d)
 - [QP2 学者页面：已确认画板与代码的差异（2026-12-03）](QuizBuks-plans-impl-QP2-board-gaps)
 - [Q120 学者页面照原型开发：工作包与协调（主会话维护）](QuizBuks-plans-impl-QP2-packages)
 - [压测程序：大题库与继续答题（实施计划，S1）](QuizBuks-plans-impl-loadtest-large-bank)
