@@ -273,6 +273,7 @@
 - [Q122b 登录页（应用）、"你"、帮助与关于、维护页：实施计划（主会话 2026-12-03 批准）](QuizBuks-plans-impl-Q122b)
 - [Q122c 条款与证书核实：实施计划](QuizBuks-plans-impl-Q122c)
 - [Q122d 实施计划：学者的技能图（⑱ 一族与 ⑱h）](QuizBuks-plans-impl-Q122d)
+- [Q123a 成为学者 / 成为发起方（㉕ 一族、㊸、㊹ 一族）：实施计划](QuizBuks-plans-impl-Q123a)
 - [Q123b 成就与分享：实施计划](QuizBuks-plans-impl-Q123b)
 - [QP2 学者页面：已确认画板与代码的差异（2026-12-03）](QuizBuks-plans-impl-QP2-board-gaps)
 - [Q120 学者页面照原型开发：工作包与协调（主会话维护）](QuizBuks-plans-impl-QP2-packages)
