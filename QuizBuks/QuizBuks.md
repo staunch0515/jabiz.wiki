@@ -24,6 +24,7 @@
 - [QuizBuks — 生产运维手册（Q10d）](QuizBuks-operations)
 - [受控参数填写示例（CONTROL_CHANGE_PROPOSE）](QuizBuks-param-samples)
 - [用其他 AI 工具从企业官网生成资料包：提示词模版](QuizBuks-profile-package-prompts)
+- [已确认的发起方页面原型](QuizBuks-prototypes-sponsor)
 - [已确认的页面原型](QuizBuks-prototypes)
 - [用其他 AI 工具生成 Quiz 文件：提示词模版](QuizBuks-quiz-file-prompts)
 - [staging 重新初始化与彩排步骤](QuizBuks-rehearsal-staging)
