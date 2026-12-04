@@ -254,6 +254,7 @@
 - [Q116 实施计划：把 QuizBuks 后台的第一批页面描述出来，供 OneDesk 生成（2026-11-30；需求方确认）](QuizBuks-plans-impl-Q116)
 - [Q117 实施计划：QuizBuks 后台的第二批页面描述（2026-11-30；需求方确认）](QuizBuks-plans-impl-Q117)
 - [Q118a 实施计划：多张图与成就（后端），分两个 PR](QuizBuks-plans-impl-Q118a)
+- [Q118a2-2 实施计划：成就作条件（后端为主）](QuizBuks-plans-impl-Q118a2-2)
 - [Q119a 实施记录：发起方页面的框架、首页与两个列表（2026-12-02）](QuizBuks-plans-impl-Q119a)
 - [Q119b 实施计划：知识问答编辑器、统一的语言切换与题目解析（2026-12-02；§5 需求方已确认，四条都照建议）](QuizBuks-plans-impl-Q119b)
 - [Q119c 实施计划：发布一页化、实况与预览（2026-12-02；§5 需求方已确认，四条都照建议）](QuizBuks-plans-impl-Q119c)
