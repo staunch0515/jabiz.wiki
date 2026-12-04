@@ -267,6 +267,7 @@
 - [Q121b 开始答题页（② Main、②b MainLoading）实施计划](QuizBuks-plans-impl-Q121b)
 - [Q121c 答完页（实施计划，主会话 2026-12-03 批准）](QuizBuks-plans-impl-Q121c)
 - [Q121d 已答、奖品、通知：实施计划](QuizBuks-plans-impl-Q121d)
+- [Q121e 领奖码与柜台：实施计划](QuizBuks-plans-impl-Q121e)
 - [Q121f 设置一组：实施计划](QuizBuks-plans-impl-Q121f)
 - [Q122a 搜索与抽屉：实施计划](QuizBuks-plans-impl-Q122a)
 - [Q122b 登录页（应用）、"你"、帮助与关于、维护页：实施计划（主会话 2026-12-03 批准）](QuizBuks-plans-impl-Q122b)
