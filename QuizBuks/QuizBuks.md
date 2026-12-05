@@ -265,6 +265,7 @@
 - [Q119e 实施计划：学者区域（领奖、对话、通知、邀请名单与退信）（2026-12-05，主会话已批准）](QuizBuks-plans-impl-Q119e)
 - [Q119f 实施计划：资金（S24–S28）（2026-12-05，第 2 稿，待确认）](QuizBuks-plans-impl-Q119f)
 - [Q119h 实施计划：登录与注册、邮件链接页、帮助、体验问卷、申请成为发起方（2026-12-05）](QuizBuks-plans-impl-Q119h)
+- [Q119k 实施计划：公开主页的改动审核、社交账号与封面摘要（S33）](QuizBuks-plans-impl-Q119k)
 - [Q119l 实施计划：发起方包的遗留清理](QuizBuks-plans-impl-Q119l)
 - [Q120a 框架：页头、灰色占位、空状态、往下滑自动加载（实施计划，待主会话批准）](QuizBuks-plans-impl-Q120a)
 - [Q120b 实施计划：答题 ⑧ Play、⑧b PlayGrid、⑧c PlaySubmit（2026-12-03）](QuizBuks-plans-impl-Q120b)
