@@ -2,18 +2,6 @@
 
 > 第 2 / 2 部分（文档过长，按章节分页）：[1](QuizBuks-operations) · **2**
 
-### 7.62 发起方的多张知识结构图（Q118a1）
-
-`docs/quizbuks/plans/Q118-multiple-trees.md`。
-
-- **上限**：普通参数 `qb.tree.sponsor.max-trees`，缺省 10（以前 1）。`QB_SETUP` 不改已建立的值：已有的安装在平台管理系统的参数中把它改成 10 一次（`PARAM_SET`），对之后的新建立即生效。到上限时新建报 422 `QB_TREE_LIMIT`；调低不影响已有的图。
-- **跨图引用**：发起方图的条件只引用本图的节点。保存或提交草稿时，新加的跨图引用报 `QB_TREE_OTHER_GRAPH`（与其他问题一起按节点列出），草稿不能提交；已生效版本中原有的引用（引用学者平台图的节点）照旧有效，沿用到新版本也可以。不迁移、不告警；发起方问起时，说明改成本图的节点（Q118a2 之后可改成"有成就"）。平台模板与运营商副本的引用规则不变。
-- **页面**：发起方页面的条件编辑器只列本图的节点；原有的跨图引用照旧显示名称（"…（平台的图 …）"）并可删除。
-- **成就目录**（Q118a2-1）：每个发起方的成就在普通表 `qb_achievement`，只经 `QB_ACHIEVEMENT_SAVE` / `QB_ACHIEVEMENT_RETIRE`（发起方本人）写入，数量上限是普通参数 `qb.achievement.sponsor.max`（缺省 100，`QB_SETUP` 新建；已有的安装执行一次 `QB_SETUP` 即补上）。停用的成就不再能被新版本选用，已点亮的照旧有效。发起方图的节点选了成就，证书名称就是成就的名称；只有证书名称、没有成就的旧节点照旧签发证书。客服按发起方查目录读默认数据视图 `QbAchievement`（`qb.admin.trees.read`）。
-
-- **按答题记录得到的成就**（Q118d，`docs/quizbuks/plans/impl/Q118d.md`）：成就可带一条规则（答完、合格、满分、平均得分率（至少 M 次）、学分，可限一张图与一个起始时刻），只经 `QB_ACHIEVEMENT_SAVE` 设定（`QB_ACHIEVEMENT_RULE_INVALID` / `QB_ACHIEVEMENT_RULE_TREE`）。"有成就" = 有一条没有撤销的得到记录（只追加的 `qb_achievement_award_version`，来源 `NODE` 或 `RECORD`；撤销 `qb_achievement_award_revocation_version`）；节点颁发的照旧在点亮时当即写入，按记录的由 `QB_ACHIEVEMENT_EVALUATE`（`internal()`，锁同 `QB_TREE_EVALUATE`）写入：每分钟的逐项任务 `qb.achievement-records`（取前 5 分钟有答题或奖励变化、其主人有规则的人）与每天 04:23 UTC 的 `qb.achievement-records-daily`（全部，补上失败或停机错过的），撤销点亮后经事件 `qb.achievement.recheck` 重算。每次从答题记录重算，累计表 `qb_achievement_tally` 只是页面读进度的缓存，重跑不会重复得到。按记录得到的成就另有证书（`qb_certificate.source = RECORD`，一次得到一张）。每日核对的 `AWARD_MISSING`：颁发成就的点亮没有得到记录（每分钟的任务一直失败）：查 `QB_ACHIEVEMENT_EVALUATE` 的失败记录，修好后等下一次每日任务。任务失败由平台的 `jabiz-job-failed` 覆盖，不另加告警规则。
-- **撤销成就与"现在就判断"**（Q118d-2，`docs/quizbuks/plans/impl/Q118d-2.md`）：撤销某人得到的成就只经 `QB_ACHIEVEMENT_REVOKE`（权限同撤销点亮 `qb.tree.lit.revoke`，四眼：审批规则 `qb.achievement.revoke.review`，审批人须是另一位成员），批准后由 `QB_ACHIEVEMENT_REVOKE_APPROVAL_RESULT` 写入 `kind = MANUAL` 的撤销：此人永远不能再得到这个成就（每分钟、每日的判断与点亮都跳过），没有解除的途径；随点亮撤销的记 `kind = LIT`（旧行没有 `kind`，同 `LIT`）。名单见模板 `qb.admin.achievement-awards` / `qb.operator.achievement-awards`。发起方改了规则后可 `QB_ACHIEVEMENT_REAWARD`（"现在就判断"）：登记一次 `qb_achievement_reaward`（`RUNNING`，一个成就同时一次），由每分钟的逐项任务 `qb.achievement-reaward` 逐人判断（只判断申请之前答过题的人，`qb_achievement_reaward_item` 一人一行，重跑不重复），全部判断完时同一任务结束它（`DONE`，判断与得到的人数）并通知发起方。每日核对的 `REAWARD_STUCK`：一次判断开始一天后仍未结束（任务一直失败）：查 `QB_ACHIEVEMENT_REAWARD_ITEM` 的失败记录。
-
 ### 7.63 发起方的自定义项目（Q119d）
 
 `docs/quizbuks/plans/impl/Q119d.md`。
