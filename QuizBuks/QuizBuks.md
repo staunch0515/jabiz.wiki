@@ -267,6 +267,7 @@
 - [Q119h 实施计划：登录与注册、邮件链接页、帮助、体验问卷、申请成为发起方（2026-12-05）](QuizBuks-plans-impl-Q119h)
 - [Q119k 实施计划：公开主页的改动审核、社交账号与封面摘要（S33）](QuizBuks-plans-impl-Q119k)
 - [Q119l 实施计划：发起方包的遗留清理](QuizBuks-plans-impl-Q119l)
+- [Q119m 实施计划：样板发起方经首发配置恢复](QuizBuks-plans-impl-Q119m)
 - [Q120a 框架：页头、灰色占位、空状态、往下滑自动加载（实施计划，待主会话批准）](QuizBuks-plans-impl-Q120a)
 - [Q120b 实施计划：答题 ⑧ Play、⑧b PlayGrid、⑧c PlaySubmit（2026-12-03）](QuizBuks-plans-impl-Q120b)
 - [Q120c 答案解析页（实施计划，待主会话批准）](QuizBuks-plans-impl-Q120c)
