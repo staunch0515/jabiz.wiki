@@ -289,6 +289,7 @@
 - [Q120 学者页面照原型开发：工作包与协调（主会话维护）](QuizBuks-plans-impl-QP2-packages)
 - [S1 发起方页面：框架与「今天」（实施计划，待确认）](QuizBuks-plans-impl-S1)
 - [T1 — 学者的 ⑮ 主页与 ⑯ 学分照画板重做](QuizBuks-plans-impl-T1)
+- [T4 — 学者看到的发起方小站（㉑ 一族、㉑+、㉒）照画板重做](QuizBuks-plans-impl-T4)
 - [压测程序：大题库与继续答题（实施计划，S1）](QuizBuks-plans-impl-loadtest-large-bank)
 - [邮件发送故障的跟进（实施计划，S1）](QuizBuks-plans-impl-mail-settings-check)
 
