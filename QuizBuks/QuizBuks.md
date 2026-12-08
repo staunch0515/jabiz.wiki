@@ -290,6 +290,7 @@
 - [S1 发起方页面：框架与「今天」（实施计划，待确认）](QuizBuks-plans-impl-S1)
 - [T1 — 学者的 ⑮ 主页与 ⑯ 学分照画板重做](QuizBuks-plans-impl-T1)
 - [T4 — 学者看到的发起方小站（㉑ 一族、㉑+、㉒）照画板重做](QuizBuks-plans-impl-T4)
+- [T5 — the wide-screen rail carries ⑭; the shared start page (② ㊹b ㉕b)](QuizBuks-plans-impl-T5)
 - [压测程序：大题库与继续答题（实施计划，S1）](QuizBuks-plans-impl-loadtest-large-bank)
 - [邮件发送故障的跟进（实施计划，S1）](QuizBuks-plans-impl-mail-settings-check)
 
