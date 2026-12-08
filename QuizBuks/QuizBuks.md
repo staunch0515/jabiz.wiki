@@ -287,6 +287,7 @@
 - [Q123e 奖品名、"值 N 学分"、连锁点亮的个数（实施计划，待主会话批准）](QuizBuks-plans-impl-Q123e)
 - [QP2 学者页面：已确认画板与代码的差异（2026-12-03）](QuizBuks-plans-impl-QP2-board-gaps)
 - [Q120 学者页面照原型开发：工作包与协调（主会话维护）](QuizBuks-plans-impl-QP2-packages)
+- [S-5 — figures that agree across pages, S38, ＋新建, name menu, S5, S1a, S11 phone, S10 (plan)](QuizBuks-plans-impl-S-5)
 - [S1 发起方页面：框架与「今天」（实施计划，待确认）](QuizBuks-plans-impl-S1)
 - [T1 — 学者的 ⑮ 主页与 ⑯ 学分照画板重做](QuizBuks-plans-impl-T1)
 - [T4 — 学者看到的发起方小站（㉑ 一族、㉑+、㉒）照画板重做](QuizBuks-plans-impl-T4)
