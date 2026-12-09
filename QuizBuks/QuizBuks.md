@@ -123,7 +123,7 @@
 - [Q30 地址重排：答题人前端 `/taker/`、招商网站 `/biz/`、裸域名转向（计划，2026-10-25 确认）](QuizBuks-plans-Q30-paths)
 - [Q31 招商网站（计划，2026-10-25 确认）](QuizBuks-plans-Q31-biz-site)
 - [Q32 视觉精致化（计划，2026-10-25 确认）](QuizBuks-plans-Q32-visual-refresh)
-- [Q33 电子奖品：系统发放与商户发送（计划，2026-10-25 确认；Q33a 实现中）](QuizBuks-plans-Q33-digital-prize)
+- [Q33 电子奖品：系统发放与商户发送（计划，2026-10-25 确认；Q33a 已实现；Q33b 的发送 `QB_DIGITAL_PRIZE_SEND` 与发起方页面随 S15–17b 实现，2026-12-09）](QuizBuks-plans-Q33-digital-prize)
 - [Q34 界面精修（计划，2026-10-26 确认；Q34a、Q34b 已实现，待合并）](QuizBuks-plans-Q34-ui-polish)
 - [Q36 内容包工具（计划，2026-10-26 确认；实现中）](QuizBuks-plans-Q36-content-pack)
 - [Q37 商户用 Google 注册与登录（2026-10-26，需求方要求直接实施）](QuizBuks-plans-Q37-sponsor-google)
