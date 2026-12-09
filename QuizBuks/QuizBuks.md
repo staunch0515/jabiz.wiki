@@ -79,6 +79,7 @@
 ## plans
 
 - [P6：技能图与首页的画板走查（⑱d ⑱d2 ⑱e ⑱f ㊸ ㊸b ㊸c ①c ①d ②b，以及 ① 的提示条与平台成就的颁发方）](QuizBuks-plans-P6-maps-feed)
+- [P7：邮件链接、登录回来与条款的画板对照（2026-12-09）](QuizBuks-plans-P7-maillink-legal)
 - [P8 — 视频流的六个画板对照真实系统（2026-12-09）](QuizBuks-plans-P8-video-feed)
 - [Q1 骨架（3–4 天）— 实施计划](QuizBuks-plans-Q1-skeleton)
 - [Q10 上线准备（计划，2026-10-16 确认）](QuizBuks-plans-Q10-launch)
