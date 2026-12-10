@@ -255,6 +255,7 @@
 - [F-S8 屏蔽系统：实施计划](QuizBuks-plans-impl-F-S8)
 - [F-S9 主题词与"严格按喜欢的主题"：实施计划](QuizBuks-plans-impl-F-S9)
 - [F-ban-coverage：封禁检查覆盖全部由人发起的流程（实施计划）](QuizBuks-plans-impl-F-ban-coverage)
+- [P25 · 「第 N 期」与级别、通知的细节（发起方走查 B-2）](QuizBuks-plans-impl-P25)
 - [Q113 实施计划：学者 App 照 X 的布局与操作改版（2026-11-24；待需求方确认）](QuizBuks-plans-impl-Q113)
 - [Q114 实施计划：学者的头像（2026-11-27；需求方确认）](QuizBuks-plans-impl-Q114)
 - [Q116 实施计划：把 QuizBuks 后台的第一批页面描述出来，供 OneDesk 生成（2026-11-30；需求方确认）](QuizBuks-plans-impl-Q116)
