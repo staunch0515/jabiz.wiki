@@ -231,6 +231,8 @@ FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 20;
    - **可疑的账号**：在平台管理系统中停用它，首发即不再为它邀请或授予，报告列出它。
    - 未接受的账号 3 天后再邀请一次（`JABIZ_FIRST_LAUNCH_REMIND_AFTER`）。
    - `members` 中的账号在得到角色之后才加入运营商（`QB_LAUNCH_MEMBER_ADD`，见下面"以首发配置初始化时的人工处理"）。
+   - **运营商的负责人与成员都要有 `QB_OPERATOR`**（写在它们的 `roles` 中）：缺了即校验失败（`operatorRole`），否则它登录不了运营商管理系统，运营商页面显示"尚无角色"。
+   - **至少要有一位不是负责人、能审批的成员**：直营发起方（负责人）的发布只能由别的成员审核。超级管理员当审核成员只在两账号的做法中可行：职责分离规则 `qb.sod.security-administration` 一旦发布，超级管理员即不能审批（平台拒绝其决定）。首发对此只在日志中**警告**（`First launch: warning:`，`memberSod`、`operatorReviewer`），不挡启动；发布该规则之前，先加一位持有 `QB_OPERATOR`、不是超级管理员的成员（§7.13"签下一个运营商"），否则直营发起方的发布没有人能审，每日核对报 `FEW_REVIEWERS`。
 6. **结束**：全部授予即 `DONE`；自内容阶段完成起 14 天（`JABIZ_FIRST_LAUNCH_DEADLINE`）仍未完成即 `EXPIRED`（待命角色 `FIRST_LAUNCH_PENDING` 停用）。两种结局都给 `report: true` 的账号寄报告 `jabiz.first-launch.report`，列出未完成的账号与剩下的人工事项：正式法律文本（`QB_LEGAL_PUBLISH`）、负责人与其他发起方账号自己在发起方页面"加入"、三条职责分离规则、等前提的参数（`FirstLaunchSwitches` 的 `prerequisite`）、剩下的金额类提议、公司认证、运营商价格、银行设定、赠送额度与其他奖励方式。
 7. **之后**：撤下配置目录与 `JABIZ_FIRST_LAUNCH_CONFIG`（留着只得到一行警告，有用户的库永不再执行），设 `QB_BOOTSTRAP_ADMIN_DONE=true`（没有首个管理员的密码时入口脚本要它）。部署新版本后照常执行 `QB_SETUP`（下面第 8 步）。
 
@@ -641,7 +643,7 @@ DATABASE_URL=postgres://<只读账号>@<库>/quizbuks BASE_URL=https://quizbuks.
 1. 同上第 1–2 步建运营商（不勾"设为默认"）；
 2. 在「用户」中为它的每位成员建账户（成员本人经邮件找回设置密码，管理员知道的密码不能接受受保护的授权），确认邮箱已验证；
 3. 在运营商页面添加成员（按姓名或邮箱搜索；可勾选负责人。运营商已有直营发起方时，新的负责人只是负责人）；
-4. 在「用户与角色」中给成员分配角色 `QB_OPERATOR`：这是受保护的授权（含 `approval.decide`），由另一位超级管理员审批后生效；运营商页面的成员表在授予之前标"尚无角色"；
+4. 在「用户与角色」中给成员分配角色 `QB_OPERATOR`：这是受保护的授权（含 `approval.decide`），由另一位超级管理员审批后生效；运营商页面的成员表在授予之前标"尚无角色"。负责人与审核成员都要有它。**审核成员不要用超级管理员**：职责分离规则 `qb.sod.security-administration` 发布后，持有角色管理权限的人不能审批（发布了该规则时，平台也拒绝给超级管理员分配 `QB_OPERATOR`）；至少要有一位不是负责人、能审批的成员，否则直营发起方的发布没有人能审；
 5. 成员登录 `/operator/`，第一次即要求绑定二次验证（角色要求）。
 
 - **默认运营商**：至多一个。要换，在另一个运营商的页面"设为默认"（确认后取代原来的）；默认的不能停用、不能直接取消。默认只决定以后自己注册的发起方归谁，已有的不动。
@@ -649,7 +651,7 @@ DATABASE_URL=postgres://<只读账号>@<库>/quizbuks BASE_URL=https://quizbuks.
 - **改派**（`QB_SPONSOR_OPERATOR_ASSIGN`，超级管理员在运营商页面的发起方列表中选目标运营商并写原因，历史在审计中）：目标须在运营、接收发起方；**直营发起方不能改派**（422 `QB_DIRECT_SPONSOR_FIXED`）。改派时：发起方（作为准备人）待审的审批请求与其待办经平台的 `APPROVAL_SCOPE_MOVE` 一起移到新运营商（调用者另需 `approval.scope.move`，只有超级管理员持有），已批准的不动；一次至多移动 `jabiz.approval.scope-move.max-items`（部署配置，缺省 500）个，超过即 422 `QB_SPONSOR_REVIEW_PENDING`，不分批：先请原运营商处理掉一部分，或请运维调高这个上限后重启；举报与数字奖品争议的待办在旧运营商处取消、在新运营商处重建；发起方收到站内信。已上线发布的收入仍归上线时的运营商。
 - **成员离职**：负责人在运营商首页移除，或平台在运营商页面移除；下一次动作与下一次刷新会话即被拒。角色另在「用户与角色」中收回。离开的是负责人时，直营发起方仍是原账号（换负责人时的移交未定，见规格 F-S1 的未决）。
 - **合同结束**：先把它的发起方逐个改派到其他运营商（直营发起方除外），再把运营商设为"已停用"：全部成员立即不能登录或操作。默认运营商要先把默认交给另一个才能停用。
-- **每日核对**（任务 `qb.operator-check`，模板 `qb.admin.operator-health`）：没有默认运营商（`NO_DEFAULT_OPERATOR`）、没有运营商负责的发起方（`NO_OPERATOR`）、直营发起方不是恰好一个的运营商（`DIRECT_SPONSOR`）、能审核的成员不足两位的运营商（`FEW_REVIEWERS`）。有问题即给持有 `qb.admin.operators.read` 的人一个待办（每天一个），平台管理系统首页同样列出，并链到出问题的运营商或发起方。处理：建或指定默认运营商；为 `NO_OPERATOR` 的发起方改派；为 `FEW_REVIEWERS` 的运营商加一位持有 `QB_OPERATOR` 的成员。
+- **每日核对**（任务 `qb.operator-check`，模板 `qb.admin.operator-health`）：没有默认运营商（`NO_DEFAULT_OPERATOR`）、没有运营商负责的发起方（`NO_OPERATOR`）、直营发起方不是恰好一个的运营商（`DIRECT_SPONSOR`）、能审核的成员不足两位的运营商（`FEW_REVIEWERS`：能审核即未移除、持有 `QB_OPERATOR`，且没有被已发布并启用的职责分离规则排除审批——`qb.sod.security-administration` 发布后超级管理员不算，未发布时（两账号的做法）照算；负责人算在内，两位中总有一位不是负责人，由他审直营发起方的发布）。有问题即给持有 `qb.admin.operators.read` 的人一个待办（每天一个），平台管理系统首页同样列出，并链到出问题的运营商或发起方。处理：建或指定默认运营商；为 `NO_OPERATOR` 的发起方改派；为 `FEW_REVIEWERS` 的运营商加一位持有 `QB_OPERATOR`、不是超级管理员的成员（或给已有的成员补上 `QB_OPERATOR`）。
 - **审核积压**：平台管理系统首页的"各运营商的审核"列出每个运营商现在待处理的审核与最近 30 天决定的审核（模板 `qb.admin.operator-workload`），按列排序看谁积压；积压时联系该运营商的负责人，必要时改派发起方。
 - **运营商看到什么**（Q59c-2、Q48e）：只有自己发起方的内容、发布、奖励与审核；兑换与电子奖品的列表含学者的显示名（处理兑换与争议需要）；发起方改派后，新运营商看得到它以前的发布；内容与头像的文件、国家与参数是公共的参考数据。运营商不读用户资料、财务、法律文本、参数与角色。
 - **抽查**：「运营商审核记录」缺省只列未抽查的决定；有问题时记下说明，再由平台自己下架或封禁（运营商不能恢复平台的下架、不能解除平台的封禁）。
@@ -1707,15 +1709,3 @@ FROM per_attempt WHERE calls > 0;
 - **开关**：受控参数 `qb.avatar.photo.enabled`（缺省与首次上线都是 `false`，`QB_SETUP` 提出，另一位管理员发布）。**提到头像照片的隐私政策新版本（`docs/quizbuks/legal/` 第2条"学者"的个人资料一行）生效之后才打开**：一位管理员以 `CONTROL_CHANGE_PROPOSE` 提出 `true`，另一位发布。关着时"上传照片"不出现，服务器拒绝新选照片（422 `QB_AVATAR_PHOTO_DISABLED`）；已选的照片照常显示、可以移除，关掉不会删除它们。
 - **部署**：迁移 `V136` 给 `qb_taker_avatar` 加 `photo` 列并换检查约束；部署后运行一次 `QB_SETUP` 提出开关（另一位管理员发布 `false` 的提案即可）。没有任务、告警或核对项。
 - **学者说照片不见了**：多半是换了预设或首字（照片随即删除），或照片读不出来时页面改显示首字；平台管理系统的数据浏览 `QbTakerAvatar` 里看得到种类与文件编号，看不到照片本身。
-
-### 7.62 发起方的多张知识结构图（Q118a1）
-
-`docs/quizbuks/plans/Q118-multiple-trees.md`。
-
-- **上限**：普通参数 `qb.tree.sponsor.max-trees`，缺省 10（以前 1）。`QB_SETUP` 不改已建立的值：已有的安装在平台管理系统的参数中把它改成 10 一次（`PARAM_SET`），对之后的新建立即生效。到上限时新建报 422 `QB_TREE_LIMIT`；调低不影响已有的图。
-- **跨图引用**：发起方图的条件只引用本图的节点。保存或提交草稿时，新加的跨图引用报 `QB_TREE_OTHER_GRAPH`（与其他问题一起按节点列出），草稿不能提交；已生效版本中原有的引用（引用学者平台图的节点）照旧有效，沿用到新版本也可以。不迁移、不告警；发起方问起时，说明改成本图的节点（Q118a2 之后可改成"有成就"）。平台模板与运营商副本的引用规则不变。
-- **页面**：发起方页面的条件编辑器只列本图的节点；原有的跨图引用照旧显示名称（"…（平台的图 …）"）并可删除。
-- **成就目录**（Q118a2-1）：每个发起方的成就在普通表 `qb_achievement`，只经 `QB_ACHIEVEMENT_SAVE` / `QB_ACHIEVEMENT_RETIRE`（发起方本人）写入，数量上限是普通参数 `qb.achievement.sponsor.max`（缺省 100，`QB_SETUP` 新建；已有的安装执行一次 `QB_SETUP` 即补上）。停用的成就不再能被新版本选用，已点亮的照旧有效。发起方图的节点选了成就，证书名称就是成就的名称；只有证书名称、没有成就的旧节点照旧签发证书。客服按发起方查目录读默认数据视图 `QbAchievement`（`qb.admin.trees.read`）。
-
-- **按答题记录得到的成就**（Q118d，`docs/quizbuks/plans/impl/Q118d.md`）：成就可带一条规则（答完、合格、满分、平均得分率（至少 M 次）、学分，可限一张图与一个起始时刻），只经 `QB_ACHIEVEMENT_SAVE` 设定（`QB_ACHIEVEMENT_RULE_INVALID` / `QB_ACHIEVEMENT_RULE_TREE`）。"有成就" = 有一条没有撤销的得到记录（只追加的 `qb_achievement_award_version`，来源 `NODE` 或 `RECORD`；撤销 `qb_achievement_award_revocation_version`）；节点颁发的照旧在点亮时当即写入，按记录的由 `QB_ACHIEVEMENT_EVALUATE`（`internal()`，锁同 `QB_TREE_EVALUATE`）写入：每分钟的逐项任务 `qb.achievement-records`（取前 5 分钟有答题或奖励变化、其主人有规则的人）与每天 04:23 UTC 的 `qb.achievement-records-daily`（全部，补上失败或停机错过的），撤销点亮后经事件 `qb.achievement.recheck` 重算。每次从答题记录重算，累计表 `qb_achievement_tally` 只是页面读进度的缓存，重跑不会重复得到。按记录得到的成就另有证书（`qb_certificate.source = RECORD`，一次得到一张）。每日核对的 `AWARD_MISSING`：颁发成就的点亮没有得到记录（每分钟的任务一直失败）：查 `QB_ACHIEVEMENT_EVALUATE` 的失败记录，修好后等下一次每日任务。任务失败由平台的 `jabiz-job-failed` 覆盖，不另加告警规则。
-- **撤销成就与"现在就判断"**（Q118d-2，`docs/quizbuks/plans/impl/Q118d-2.md`）：撤销某人得到的成就只经 `QB_ACHIEVEMENT_REVOKE`（权限同撤销点亮 `qb.tree.lit.revoke`，四眼：审批规则 `qb.achievement.revoke.review`，审批人须是另一位成员），批准后由 `QB_ACHIEVEMENT_REVOKE_APPROVAL_RESULT` 写入 `kind = MANUAL` 的撤销：此人永远不能再得到这个成就（每分钟、每日的判断与点亮都跳过），没有解除的途径；随点亮撤销的记 `kind = LIT`（旧行没有 `kind`，同 `LIT`）。名单见模板 `qb.admin.achievement-awards` / `qb.operator.achievement-awards`。发起方改了规则后可 `QB_ACHIEVEMENT_REAWARD`（"现在就判断"）：登记一次 `qb_achievement_reaward`（`RUNNING`，一个成就同时一次），由每分钟的逐项任务 `qb.achievement-reaward` 逐人判断（只判断申请之前答过题的人，`qb_achievement_reaward_item` 一人一行，重跑不重复），全部判断完时同一任务结束它（`DONE`，判断与得到的人数）并通知发起方。每日核对的 `REAWARD_STUCK`：一次判断开始一天后仍未结束（任务一直失败）：查 `QB_ACHIEVEMENT_REAWARD_ITEM` 的失败记录。
