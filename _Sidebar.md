@@ -34,7 +34,7 @@
 - [用其他 AI 工具从企业官网生成资料包：提示词模版](QuizBuks-profile-package-prompts)
 - [发起方页面原型：方向 A（只作参照）](QuizBuks-prototypes-sponsor)
 - [已确认的页面原型](QuizBuks-prototypes)
-- [用其他 AI 工具生成 Quiz 文件：提示词模版](QuizBuks-quiz-file-prompts)
+- [用其他 AI 工具生成知识问答文件：提示词模版](QuizBuks-quiz-file-prompts)
 - [staging 重新初始化与彩排步骤](QuizBuks-rehearsal-staging)
 - [QuizBuks — Stripe 测试模式全流程（Q10c 手册）](QuizBuks-stripe-test-mode)
 - [QuizBuks 使用中的问题与解决办法](QuizBuks-troubleshooting)
