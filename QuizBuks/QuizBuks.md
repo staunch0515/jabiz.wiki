@@ -51,7 +51,6 @@
 - [帮助文案：题序与按难度抽题（F-S7）](QuizBuks-help-question-order)
 - [帮助文案：共享视频（F-S12、F-C3）](QuizBuks-help-shared-videos)
 - [帮助文案：短视频与全屏的视频模式（F-S10；Q113c 起所有视频）](QuizBuks-help-shorts)
-- [帮助文案：从官网生成资料与“认识我们”的知识问答（F-C7）](QuizBuks-help-site-profile)
 - [帮助文案：发起方页面的菜单（F-F3；Q119a 改为顶部导航）](QuizBuks-help-sponsor-areas)
 - [帮助文案：发起方包（F-C4）](QuizBuks-help-sponsor-package)
 - [帮助文案：存储用量与免费额度（F-C2）](QuizBuks-help-storage-usage)
