@@ -105,6 +105,7 @@
 - [Q118 发起方的多张知识结构图，图之间只经成就相连（计划，2026-12-02；需求方已确认 §5）](QuizBuks-plans-Q118-multiple-trees)
 - [Q119 发起方页面按新原型重做（计划，2026-12-02；§6 已由需求方确认）](QuizBuks-plans-Q119-sponsor-pages)
 - [Q12 调查问卷（计划，2026-10-22 确认）](QuizBuks-plans-Q12-survey)
+- [Q124 扫运营商的码成为发起方（需求方 2026-12-13）](QuizBuks-plans-Q124-become-sponsor-push)
 - [Q13 银行转账：充值与提现（计划，2026-10-22 确认）](QuizBuks-plans-Q13-bank-transfer)
 - [Q14 后台：答题情况、Kudos 与立即转账](QuizBuks-plans-Q14-admin-payouts)
 - [Q15 发布的分享链接：只凭邮箱开始答题](QuizBuks-plans-Q15-share-link)
