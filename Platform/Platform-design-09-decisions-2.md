@@ -621,3 +621,45 @@ OneDesk 可以把数据留在本人的工作区，需求方 2026-11-30 定个人
 - 以页面代替指纹（运维在后台点确认）：首发不做页面（D82），而且系统里还没有能确认的人。
 
 **实施**：阶段 17zz55（23 §8，`GrantPlan`、`FirstLaunchWaiting`、`WaitingSettings`；测试 `GrantPlanTest`、`FirstLaunchWaitingIT`、`FirstLaunchHandoverIT`）。
+
+## D99 界面语言跟着人的选择走，界面语言与邮件语言合为一个设定
+
+**日期**：2026-12-13。**取代**：D49 第 3 条（"界面语言与邮件语言分开，切换界面语言只询问、不静默修改邮件语言"）与第 6 条（询问的提示、积木中邮件语言的选择）。D49 的其余各条（偏好按入口列出、显示名、`GET /api/auth/account/locale`）不变。
+**确认**：需求方 2026-12-13 在 staging 实测后决定（选了日语、收到日语邮件，在手机上打开邮件中的登录链接却是英文界面），主会话转达（平台阶段 17zz57）：首次按地区，选过之后各处严格按用户的选择；界面语言与邮件语言合为一个账号设定。
+
+**背景**：界面语言只存在各浏览器的 `localStorage`，首次按浏览器语言（再缺省中文）；登录后从不读取账号的语言；邮件中的链接不带语言，邮件 App 的内置浏览器、另一台设备、PWA 与 Safari 各自从头猜；邮件链接开户时取的是打开链接的浏览器的语言，而不是请求链接时的。D49 第 3 条让两种语言分开、只询问，结果用户看到的界面与收到的邮件常常不是同一种语言。
+
+**决定**：
+1. **首次（这台浏览器从未有过语言）按地区**：`@jabiz/client` 以 `GET /api/client/region`（D74）问国家：中国 `zh`、日本 `ja`、其他一律 `en`；查不到（本机地址、没有地址库、失败）也是 `en`，且不记住，下次再问。应用没有该语言时取 `en`，再没有取第一种。猜出的语言记为**猜测**（`jabiz.language.source = guess`），以后照用，但从不压过选择或账号的语言。
+   问到之前页面先用浏览器的语言；`languageReady()` 在问到时（至多 1.5 秒）完成，平台的前端（通用后台、示范门户）在第一次渲染前等它，应用的 SPA 照此在 `createRoot(...).render` 之前 `await languageReady()`（不等也可以，只是首次会先显示浏览器的语言再换）。
+2. **选过之后严格按选择，界面语言与邮件语言是同一个设定（`SecUser.locale`）**：
+   - 登录中切换语言（`changeLanguage`）即保存到账号（`POST /api/auth/account/locale`，`SEC_USER_SET_LOCALE`），邮件随之改变；
+   - 未登录时的切换记为**选择**（`source = choice`），在这台设备上下一次登录或注册时保存到账号——这是本人最后一次明确的意思，**优先于账号已有的语言**；
+   - 否则登录（密码、邮件链接、OIDC 与 Apple、通行密钥、邀请、加入、第二步）与启动时恢复会话之后，一律显示账号的语言（`GET /api/auth/account/locale`），并记为已保存（`source = saved`）；账号还没有语言时，保存当前显示的语言；账号的语言不在本应用的语言中时不动账号；
+   - 由 `AuthProvider` 在会话认出用户后调用 `syncAccountLanguage()`，应用不另写。保存失败（离线、拒绝）时选择保留，下次登录再保存。
+   - 在 D99 之前记住的语言（只有 `jabiz.language`、没有来源）按已保存对待：登录后显示账号的，不覆盖账号。
+3. **邮件中进入前端的链接带语言**：渲染时，凡指向入口前端的链接（以 `{entryUrl}` 或 `{entryUrl.<入口>}` 开头，认证页与应用的页面都是）都加上 `ui=<邮件的语言>`（已有 `ui` 的不动），包括管理员改过的邮件文字与应用自己写的链接；其他链接（`{baseUrl}`、退订、外部）不加。
+   参数名是 `ui` 而不是 `lang`：应用的分享链接已用 `lang` 表示内容的语言（QuizBuks 的分享、海报、邀请），它绝不能改界面语言。前端在任何页面上把 URL 的 `ui`（应用的语言之一）当作本人的选择（同第 2 条，下一次登录时保存），并立即从地址中去掉（`history.replaceState`），书签与转发的地址不再带它；平台从不读 `lang`。
+4. **邮件链接开户取请求时的语言**：`EMAIL_LINK_OPEN` 开的账号取该邮件的语言（即请求链接时的语言，`sys_mail_message.locale`，经 `MailMessageParams` 的 `jabiz.locale`），不取打开链接的浏览器的；邮件没有语言时才取页面给的。所有入口都如此（之前只有 `unified-sign-in` 设）。
+   OIDC 开户照旧取回调请求的 `Accept-Language`，它就是当前界面的语言（已按第 1、2 条决定）。
+5. **询问与邮件语言的选择撤下**：`offerMailLanguage`（`@jabiz/ui`）与 `mailLanguageOffer`（`@jabiz/client`）在线 1.3 内保留为不做事的函数（`@deprecated`）；`MailPreferences` 不再有邮件语言的选择，改为一句"邮件使用你在这里使用的语言：…"，属性 `loadLanguage` / `saveLanguage` 保留但不再使用。
+   `setMailLanguage` 照旧可用，设下的语言同时成为界面语言。接口不变（不新增、不删除）。
+
+**理由**：
+- 需求方要的是"选过之后到处都是这个语言"；新的浏览器环境（邮件 App 的内置浏览器、另一台设备）只能从账号或链接得知这个选择，所以语言必须属于账号并随链接带过去。
+- 一个人只有一种语言：界面一种、邮件另一种正是这次报告的问题；询问让人多做一步，还常被忽略。
+- 未登录时的明确选择优先：在入口页切换语言后登录的人，期望的正是刚选的语言；账号中旧的值只是更早的一次选择。
+- 链接的语言在渲染时加，管理员改过的文字与应用自己写的链接都不必改；用专门的 `ui`，应用的 `lang`（内容语言）不会改掉别人的选择。
+
+**剩余风险**：
+- 共用设备上，有人未登录时切换了语言，下一个在这台设备上登录的人的账号语言会被改成它（只在那人登录之前有人明确切换过时）。退出登录不会造成这种情况（退出后记为已保存）。
+- 别人给出的带 `ui` 的链接（如转发或伪造的邮件链接）会在打开者下次登录时改掉其语言设定；只影响语言，不影响登录或权限。
+- 有地址库而查不到国家的访客（新分配的地址）首次看到英文。
+
+**未采用**：
+- 新增"语言来源"的服务端字段或在 `/api/auth/me` 中返回语言：现有的 `GET/POST /api/auth/account/locale` 已够用，不改接口。
+- 未登录的选择只在一小时内有效：邮件链接（邀请 72 小时）与"昨天在公开页选了语言、今天登录"都应保留选择；共用设备的风险较小，见上。
+- 沿用 `lang` 或只在 `auth/` 页上读：与应用已发出的、表示内容语言的 `lang` 冲突；通知中的应用页面在未登录的浏览器中打开时同样需要邮件的语言。
+- 由应用在模板中写 `{mailLanguage}`：几十个链接要逐个改、改过的文字会漏；渲染时加对所有链接一样。
+
+**实施**：阶段 17zz57（`@jabiz/client` 的 `i18n/choice.ts`、`i18n/index.ts`（`languageReady`、`syncAccountLanguage`、`languageSource`）、`AuthContext`、`auth/mail.ts`；`@jabiz/ui` 的 `MailPreferences`、`offerMailLanguage`；通用后台的顶栏与 `main.tsx`、示范门户的 `main.tsx`；`MailRenderer`、`MailTexts`、`DeliverMail`、`MailMessageParams`、`EmailLinkProcesses`；测试 `choice.test.ts`、`account.test.ts`、`AuthContext.test.tsx`、`MailPreferences.test.tsx`、`MailRendererTest`、`EmailLinkIT`、`UnifiedSignInIT`、e2e `mail-preferences.spec.ts`）。
