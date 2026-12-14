@@ -42,6 +42,7 @@
 - [答题点亮的平台功能：内容制作说明](QuizBuks-unlock-features)
 - [help](QuizBuks#help)
 - [legal](QuizBuks#legal)
+- [official-study](QuizBuks#official-study)
 - [perf](QuizBuks#perf)
 - [plans](QuizBuks#plans)
 - [security](QuizBuks#security)

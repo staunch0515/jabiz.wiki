@@ -70,6 +70,19 @@
 - [privacy-policy.ja](QuizBuks-legal-privacy-policy.ja)
 - [privacy-policy.zh](QuizBuks-legal-privacy-policy.zh)
 
+## official-study
+
+- [官方知识问答的学习资料](QuizBuks-official-study-README)
+- [account-privacy](QuizBuks-official-study-account-privacy)
+- [become-scholar](QuizBuks-official-study-become-scholar)
+- [become-sponsor](QuizBuks-official-study-become-sponsor)
+- [how-to-answer](QuizBuks-official-study-how-to-answer)
+- [kudos-rewards](QuizBuks-official-study-kudos-rewards)
+- [payout](QuizBuks-official-study-payout)
+- [referrer](QuizBuks-official-study-referrer)
+- [safe-prizes](QuizBuks-official-study-safe-prizes)
+- [terms](QuizBuks-official-study-terms)
+
 ## perf
 
 - [F-S6：千题题库的实测（2026-11-08）](QuizBuks-perf-F-S6-large-bank)
