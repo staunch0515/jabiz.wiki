@@ -82,6 +82,7 @@
 - **现金的上限**：开通现金时填"每次最多"（按「开通」先存上限 `QB_SPONSOR_FEATURE_LIMIT_SET`、再批准）；没有填时按 `qb.reward.max-per-attempt`。批准绑定上限（Q125b）：存上限即以带上限的内容重新请求审核，发起方申请时的请求被取代；存了不同的上限之后，对之前那个请求的批准被拒（`APPROVAL_NOT_PENDING`），页面照常以存上限答复的请求批准。开通后改上限（Q125b2，画板 S32b / O2b，画布 1797223058-8cad，需求方 2026-12-14 确认）：发起方对已开通的现金按「申请改上限」再申请（不再勾选读过规则，可以填想改成的每次最多 `wantedCashLimit`，只供运营商参考），行仍是已开通、`changeStatus` 为审核中，排进同一队列（标「现金 · 改上限」，右边显示现在的上限与发起方想改成的）；运营商填新的上限（先填好发起方想要的数）按「改上限」（同样先存、再批准；新上限存在 `proposedCashLimit` 并绑定在审批内容中），审核期间照旧用现在的上限，批准后才换；不通过须写原因，现金照旧开着、上限不变，发起方看到原因可再申请。两种结果各有邮件（`qb.sponsor-feature.limit-changed` / `limit-rejected`）。
 - **缺省就有的不能申请**（Q125b）：`qb.reward.default-methods` 或管理员的单独设定已给的方式，发起方页面显示「已开通」、没有申请按钮，服务器拒绝申请（`QB_SPONSOR_FEATURE_GRANTED`）。
 - **结转**：迁移 V174 把当时已有的发起方记入 `qb_sponsor_feature_carry`（`PENDING`）。任务 `qb.sponsor-feature-carry`（每分钟）逐个运行 `QB_SPONSOR_FEATURE_CARRY`，把此刻实际可用的（缺省与单独设定给的方式、点亮门槛开通的、门槛未设而对所有人开放的学分、现金与 AI、点亮的两种权益）写成 `GRANTED` / 来源 `CARRIED`，该行改为 `DONE` 并记下条数（`carried`）。部署后一分钟内完成；在那之前旧发起方的页面暂时少列。核对：`SELECT status, count(*), sum(carried) FROM qb_sponsor_feature_carry GROUP BY status` 应只剩 `DONE`；结转的条数为 `SELECT feature, count(*) FROM qb_sponsor_feature WHERE source = 'CARRIED' GROUP BY feature`。任务失败由平台的任务告警覆盖。
+- **挑战撤下**（Q125c，需求方 2026-12-13）：发起方页面没有「挑战与成就」了（旧地址 `/company/challenges`、`/company/certificates`、`/profile/challenges`、`/profile/certificates` 转到 `/company`）；发起方不再答题点亮节点，`qb.sponsor.challenge` 列入 `QbPermissions.RETIRED`（`QB_SETUP` 收回已有的授予）。发起方说找不到挑战或证书：照此答复，要用的功能在「发起方资料 › 奖励方式与功能」申请。已发的发起方证书照常可核实（核实页不变）。
 
 ## 8. 升级到线 1.3（S0 的迁移 V29、V30）
 
