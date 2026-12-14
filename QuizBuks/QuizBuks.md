@@ -49,6 +49,7 @@
 - [帮助文案：运营商的月结算单（F-M12）](QuizBuks-help-operator-settlement)
 - [帮助文案：发起方资料包（F-C5、F-C11b）](QuizBuks-help-profile-package)
 - [帮助文案：题序与按难度抽题（F-S7）](QuizBuks-help-question-order)
+- [帮助文案：每人几次、不合格能否再挑战（Q126）](QuizBuks-help-retakes)
 - [帮助文案：共享视频（F-S12、F-C3）](QuizBuks-help-shared-videos)
 - [帮助文案：短视频与全屏的视频模式（F-S10；Q113c 起所有视频）](QuizBuks-help-shorts)
 - [帮助文案：发起方页面的菜单（F-F3；Q119a 改为顶部导航）](QuizBuks-help-sponsor-areas)
