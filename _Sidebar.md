@@ -45,6 +45,7 @@
 - [official-study](QuizBuks#official-study)
 - [perf](QuizBuks#perf)
 - [plans](QuizBuks#plans)
+- [reviews](QuizBuks#reviews)
 - [security](QuizBuks#security)
 - [shopify](QuizBuks#shopify)
 - [store](QuizBuks#store)
