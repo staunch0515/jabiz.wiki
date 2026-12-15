@@ -323,6 +323,10 @@
 
 - [同一样东西只来自一处：审查（2026-12-15）](QuizBuks-reviews-one-source-audit)
 
+## samples
+
+- [KINUJO 的发起方资料（三种语言）](QuizBuks-samples-kinujo-README)
+
 ## security
 
 - [依赖与镜像的已知漏洞评估（首次上线）](QuizBuks-security-dependency-review)
