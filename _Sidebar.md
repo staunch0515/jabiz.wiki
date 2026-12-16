@@ -40,6 +40,7 @@
 - [QuizBuks 使用中的问题与解决办法](QuizBuks-troubleshooting)
 - [两个账号完成首发的初始化与日常运营](QuizBuks-two-account-setup)
 - [答题点亮的平台功能：内容制作说明](QuizBuks-unlock-features)
+- [first-launch-sample](QuizBuks#first-launch-sample)
 - [help](QuizBuks#help)
 - [legal](QuizBuks#legal)
 - [official-study](QuizBuks#official-study)

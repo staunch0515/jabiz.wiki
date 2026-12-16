@@ -33,6 +33,12 @@
 - [两个账号完成首发的初始化与日常运营](QuizBuks-two-account-setup)
 - [答题点亮的平台功能：内容制作说明](QuizBuks-unlock-features)
 
+## first-launch-sample
+
+- [ai-notice.en](QuizBuks-first-launch-sample-legal-ai-notice.en)
+- [ai-notice.ja](QuizBuks-first-launch-sample-legal-ai-notice.ja)
+- [ai-notice.zh](QuizBuks-first-launch-sample-legal-ai-notice.zh)
+
 ## help
 
 - [帮助文案：AI 额度（F-M9）](QuizBuks-help-ai-credit)
