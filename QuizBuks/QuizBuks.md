@@ -324,6 +324,7 @@
 - [T1 — 学者的 ⑮ 主页与 ⑯ 学分照画板重做](QuizBuks-plans-impl-T1)
 - [T4 — 学者看到的发起方小站（㉑ 一族、㉑+、㉒）照画板重做](QuizBuks-plans-impl-T4)
 - [T5 — the wide-screen rail carries ⑭; the shared start page (② ㊹b ㉕b)](QuizBuks-plans-impl-T5)
+- [/biz/ B1 review, zh/ja review and B13 (12-19): screenshots](QuizBuks-plans-impl-biz-b1-review-screenshots-README)
 - [压测程序：大题库与继续答题（实施计划，S1）](QuizBuks-plans-impl-loadtest-large-bank)
 - [邮件发送故障的跟进（实施计划，S1）](QuizBuks-plans-impl-mail-settings-check)
 - [学者端「看视频：怎么注册和登录」实施计划（分支 1.3/quizbuks-signin-video）](QuizBuks-plans-impl-signin-video)
