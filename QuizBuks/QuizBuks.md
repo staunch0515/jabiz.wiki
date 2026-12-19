@@ -326,6 +326,7 @@
 - [T5 — the wide-screen rail carries ⑭; the shared start page (② ㊹b ㉕b)](QuizBuks-plans-impl-T5)
 - [压测程序：大题库与继续答题（实施计划，S1）](QuizBuks-plans-impl-loadtest-large-bank)
 - [邮件发送故障的跟进（实施计划，S1）](QuizBuks-plans-impl-mail-settings-check)
+- [学者端「看视频：怎么注册和登录」实施计划（分支 1.3/quizbuks-signin-video）](QuizBuks-plans-impl-signin-video)
 
 ## reviews
 
