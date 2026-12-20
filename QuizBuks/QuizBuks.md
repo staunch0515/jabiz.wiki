@@ -11,6 +11,7 @@
 - [QuizBuks：2026-11-02 的八项需求——分析与规划](QuizBuks-05-console-requests)
 - [告警试发：在测试环境（staging）照做的步骤](QuizBuks-alert-test-fire)
 - [从中国大陆访问的核对表（上线前，在当地照做）](QuizBuks-china-access-check)
+- [QuizBuks 的检查与合并（2026-12-20）](QuizBuks-ci)
 - [交给 Gemini 与 Dola 的任务（2026-11-05 起）](QuizBuks-external-ai-tasks)
 - [首次上线的开发安排（3 个会话）与平台基础的实施计划](QuizBuks-first-launch-dev-plan)
 - [首发配置：一页说明](QuizBuks-first-launch-guide)
