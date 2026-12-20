@@ -282,6 +282,7 @@
 - [三种语言 · 第 3 包：其余模板（2026-12-15）](QuizBuks-plans-impl-LANG-3-templates)
 - [三种语言 · 补漏：学者看到的其余文字（2026-12-16）](QuizBuks-plans-impl-LANG-5-taker-texts)
 - [P25 · 「第 N 期」与级别、通知的细节（发起方走查 B-2）](QuizBuks-plans-impl-P25)
+- [PUB-LINK-ONLY：只凭扫码或链接的发布](QuizBuks-plans-impl-PUB-LINK-ONLY)
 - [Q113 实施计划：学者 App 照 X 的布局与操作改版（2026-11-24；待需求方确认）](QuizBuks-plans-impl-Q113)
 - [Q114 实施计划：学者的头像（2026-11-27；需求方确认）](QuizBuks-plans-impl-Q114)
 - [Q116 实施计划：把 QuizBuks 后台的第一批页面描述出来，供 OneDesk 生成（2026-11-30；需求方确认）](QuizBuks-plans-impl-Q116)
