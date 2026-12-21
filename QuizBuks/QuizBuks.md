@@ -318,6 +318,7 @@
 - [Q123a 成为学者 / 成为发起方（㉕ 一族、㊸、㊹ 一族）：实施计划](QuizBuks-plans-impl-Q123a)
 - [Q123b 成就与分享：实施计划](QuizBuks-plans-impl-Q123b)
 - [Q123e 奖品名、"值 N 学分"、连锁点亮的个数（实施计划，待主会话批准）](QuizBuks-plans-impl-Q123e)
+- [QB 题库页与题目分组（实施计划）](QuizBuks-plans-impl-QB-QUESTION-BANK)
 - [QP2 学者页面：已确认画板与代码的差异（2026-12-03）](QuizBuks-plans-impl-QP2-board-gaps)
 - [Q120 学者页面照原型开发：工作包与协调（主会话维护）](QuizBuks-plans-impl-QP2-packages)
 - [S-5 — figures that agree across pages, S38, ＋新建, name menu, S5, S1a, S11 phone, S10 (plan)](QuizBuks-plans-impl-S-5)
