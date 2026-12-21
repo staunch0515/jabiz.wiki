@@ -324,6 +324,7 @@
 - [S-5 — figures that agree across pages, S38, ＋新建, name menu, S5, S1a, S11 phone, S10 (plan)](QuizBuks-plans-impl-S-5)
 - [S1 发起方页面：框架与「今天」（实施计划，待确认）](QuizBuks-plans-impl-S1)
 - [S13c 技能与成就 · 再建一张图（知识树或层级树）](QuizBuks-plans-impl-S13c)
+- [㊹2 先成为学者（取代 ㊹）](QuizBuks-plans-impl-SCHOLAR-INTRO2)
 - [T1 — 学者的 ⑮ 主页与 ⑯ 学分照画板重做](QuizBuks-plans-impl-T1)
 - [T4 — 学者看到的发起方小站（㉑ 一族、㉑+、㉒）照画板重做](QuizBuks-plans-impl-T4)
 - [T5 — the wide-screen rail carries ⑭; the shared start page (② ㊹b ㉕b)](QuizBuks-plans-impl-T5)
