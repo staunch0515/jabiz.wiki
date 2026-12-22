@@ -57,6 +57,7 @@
 
 ## help
 
+- [帮助中心问答的底稿](QuizBuks-help-README)
 - [帮助文案：AI 额度（F-M9）](QuizBuks-help-ai-credit)
 - [帮助文案：任意网址的视频（F-S15）](QuizBuks-help-any-video)
 - [帮助文案：发起方的素材库（F-C1）](QuizBuks-help-asset-library)
