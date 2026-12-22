@@ -39,6 +39,21 @@
 - [ai-notice.en](QuizBuks-first-launch-sample-legal-ai-notice.en)
 - [ai-notice.ja](QuizBuks-first-launch-sample-legal-ai-notice.ja)
 - [ai-notice.zh](QuizBuks-first-launch-sample-legal-ai-notice.zh)
+- [commerce-notice.en](QuizBuks-first-launch-sample-legal-commerce-notice.en)
+- [commerce-notice.ja](QuizBuks-first-launch-sample-legal-commerce-notice.ja)
+- [commerce-notice.zh](QuizBuks-first-launch-sample-legal-commerce-notice.zh)
+- [contest-rules.en](QuizBuks-first-launch-sample-legal-contest-rules.en)
+- [contest-rules.ja](QuizBuks-first-launch-sample-legal-contest-rules.ja)
+- [contest-rules.zh](QuizBuks-first-launch-sample-legal-contest-rules.zh)
+- [privacy.en](QuizBuks-first-launch-sample-legal-privacy.en)
+- [privacy.ja](QuizBuks-first-launch-sample-legal-privacy.ja)
+- [privacy.zh](QuizBuks-first-launch-sample-legal-privacy.zh)
+- [terms-app.en](QuizBuks-first-launch-sample-legal-terms-app.en)
+- [terms-app.ja](QuizBuks-first-launch-sample-legal-terms-app.ja)
+- [terms-app.zh](QuizBuks-first-launch-sample-legal-terms-app.zh)
+- [terms-sponsor.en](QuizBuks-first-launch-sample-legal-terms-sponsor.en)
+- [terms-sponsor.ja](QuizBuks-first-launch-sample-legal-terms-sponsor.ja)
+- [terms-sponsor.zh](QuizBuks-first-launch-sample-legal-terms-sponsor.zh)
 
 ## help
 
@@ -69,13 +84,7 @@
 
 ## legal
 
-- [QuizBuks — 法律文本的草稿](QuizBuks-legal-README)
-- [Official rules of reward campaigns](QuizBuks-legal-contest-rules.en)
-- [懸賞キャンペーンの規約](QuizBuks-legal-contest-rules.ja)
-- [有奖活动规则](QuizBuks-legal-contest-rules.zh)
-- [privacy-policy.en](QuizBuks-legal-privacy-policy.en)
-- [privacy-policy.ja](QuizBuks-legal-privacy-policy.ja)
-- [privacy-policy.zh](QuizBuks-legal-privacy-policy.zh)
+- [QuizBuks — 法律文本](QuizBuks-legal-README)
 
 ## official-study
 
